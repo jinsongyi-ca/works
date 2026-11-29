@@ -263,7 +263,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 /* ---------- case files: method, no clients named (SPEC.md, Case files) ---------- */
 .kf{background:var(--paper);padding:96px var(--m) 104px;border-top:1px solid var(--line);scroll-margin-top:40px}
 .kfb{font:400 40px/1.2 var(--serif)}
-.kfb span{display:block;color:var(--muted)}
+.kfb>span:not(.rw){display:block;color:var(--muted)}
 .kfhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;margin:64px 0 24px}
 .kfhd .kicker{flex-basis:100%;margin:0}
 .kfhd h2{margin:0;font:400 44px/1.1 var(--serif)}
@@ -434,7 +434,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 /* ---------- bridge ---------- */
 .bridge{padding:96px var(--m) 72px;border-top:1px solid var(--line);background:var(--paper)}
 .bridge p{font:400 40px/1.2 var(--serif)}
-.bridge span{display:block;color:var(--muted)}
+.bridge p>span:not(.rw){display:block;color:var(--muted)}
 .bridge .bsub{margin-top:18px;font-size:17px;color:var(--muted)}
 
 /* ---------- timeline: the pine trunk ---------- */
@@ -617,3 +617,9 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .mqs[aria-hidden],.mqs .sep:last-child{display:none}
   .hero .cue{display:none}
 }
+
+/* ---------- headlines rise line by line (js adds .rise-on, then .risen when in view) ---------- */
+.rise-on .rw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.rise-on .rwi{display:inline-block;transform:translateY(108%);transition:transform 1s cubic-bezier(.19,.8,.22,1) calc(var(--ln,0) * 110ms)}
+.risen .rwi{transform:none}
+@media (prefers-reduced-motion:reduce){.rise-on .rwi{transform:none;transition:none}}

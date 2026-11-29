@@ -624,6 +624,66 @@
     if (location.hash) requestAnimationFrame(() => kRoute(location.hash, true));
   }
 
+
+  /* ---------- depth: the opening's layers move at different speeds ----------
+     Far layer (the 金) at about 0.45 of the scroll, the name at about 0.85, the line and the rest at full speed.
+     Uses the CSS translate property, so the entrance and writing animations (which use transform) are untouched.
+     Half the travel on small screens; off under reduced motion. */
+  const layers = [
+    ...[...hero.querySelectorAll('.g')].map(el => ({ el, k: 0.55 })),
+    { el: D.querySelector('.hero .namerow'), k: 0.15 }
+  ].filter(l => l.el);
+  let pyNow = scrollY, pyRaf = 0;
+  function depth() {
+    pyRaf = 0;
+    const target = reduce ? 0 : Math.min(scrollY, hero.offsetHeight);
+    pyNow += (target - pyNow) * 0.16;
+    if (Math.abs(target - pyNow) < 0.1) pyNow = target;
+    const amp = smallMQ.matches ? 0.5 : 1;
+    layers.forEach(l => { l.el.style.translate = reduce ? '' : '0 ' + (pyNow * l.k * amp).toFixed(2) + 'px'; });
+    if (pyNow !== target) pyRaf = requestAnimationFrame(depth);
+  }
+  const startDepth = () => { if (!pyRaf) pyRaf = requestAnimationFrame(depth); };
+  addEventListener('scroll', startDepth, { passive: true });
+  addEventListener('resize', startDepth);
+  reduceMQ.addEventListener('change', startDepth);
+  startDepth();
+
+  /* ---------- headlines rise line by line as they come into view ----------
+     Each word sits in its own clipped box; words on the same visual line share a delay, so a line rises as one. */
+  const riseEls = [...D.querySelectorAll('.hlh h2, .kfb, .kfhd h2, .bridge p:not(.bsub), .close h2')];
+  if (!reduce && 'IntersectionObserver' in window && riseEls.length) {
+    const wrapWords = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = D.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(D.createTextNode(t)); return; }
+            const w = D.createElement('span'), i = D.createElement('span');
+            w.className = 'rw'; i.className = 'rwi'; i.textContent = t; w.appendChild(i); frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) wrapWords(n);
+      });
+    };
+    const setDelays = el => {
+      let top = null, line = -1;
+      el.querySelectorAll('.rw').forEach(w => {
+        const t = Math.round(w.offsetTop);
+        if (top === null || Math.abs(t - top) > 4) { top = t; line++; }
+        w.style.setProperty('--ln', line);
+      });
+    };
+    riseEls.forEach(el => { wrapWords(el); el.classList.add('rise-on'); setDelays(el); });
+    let rT = 0;
+    addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => riseEls.forEach(setDelays), 150); });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('risen'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    riseEls.forEach(el => io.observe(el));
+  }
+
   /* ---------- start ---------- */
   setCursor();
   update();
