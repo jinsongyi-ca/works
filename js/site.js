@@ -624,6 +624,134 @@
     if (location.hash) requestAnimationFrame(() => kRoute(location.hash, true));
   }
 
+
+  /* ---------- depth: the opening's layers fold under the name ----------
+     Speeds as a share of the scroll: the 金 0.45 (farthest), the name 0.2 (top sheet, lingers),
+     the line 0.85, the description 1.0, "See how I work" 1.15. Each faster layer slides up and tucks under the one above;
+     the part that has gone under fades out through a soft mask. The logo row moves with the page, no easing,
+     and its solid band rises like a curtain over the name and the 金.
+     Uses the CSS translate property, so the entrance and writing animations (which use transform) are untouched.
+     Off under reduced motion. */
+  const intro = D.querySelector('.hero .intro');
+  const nameEl = D.querySelector('.hero .namerow');
+  const stack = ['.pos', '.who', '.hcta'].map(q => intro && intro.querySelector(q)).filter(Boolean);
+  const far = [...hero.querySelectorAll('.g')];
+  const V = { name: 0.2, far: 0.45, stack: [0.85, 1, 1.15] };
+  let base = null, pyNow = scrollY, pyRaf = 0;
+  const measure = () => {
+    if (!nameEl) return;
+    const all = [nameEl, ...stack];
+    all.forEach(el => { el.style.translate = ''; });
+    base = all.map(el => ({ top: el.offsetTop, h: el.offsetHeight }));
+  };
+  function depth() {
+    pyRaf = 0;
+    if (!base) measure();
+    if (!base) return;
+    const target = reduce ? 0 : Math.min(scrollY, hero.offsetHeight);
+    const instant = window.__sjDepthInstant === true;
+    pyNow = instant ? target : pyNow + (target - pyNow) * 0.18;
+    if (Math.abs(target - pyNow) < 0.1) pyNow = target;
+    const y = pyNow;
+    if (reduce) {
+      [nameEl, ...stack, ...far].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.removeProperty('--cut'); });
+      return;
+    }
+    far.forEach(el => { el.style.translate = '0 ' + ((1 - V.far) * y).toFixed(2) + 'px'; });
+    const tn = (1 - V.name) * y;
+    nameEl.style.translate = '0 ' + tn.toFixed(2) + 'px';
+    let line = base[0].top + base[0].h + tn;           // the lower edge of everything above, in .intro coordinates
+    stack.forEach((el, i) => {
+      const t = (1 - V.stack[i]) * y, b = base[i + 1], top = b.top + t;
+      el.style.translate = '0 ' + t.toFixed(2) + 'px';
+      const cut = line - top;
+      el.style.setProperty('--cut', Math.max(-40, cut).toFixed(1) + 'px');
+      el.style.opacity = (1 - 0.25 * Math.min(1, Math.max(0, cut / b.h))).toFixed(3);
+      line = Math.max(line, top + b.h);
+    });
+    if (pyNow !== target) pyRaf = requestAnimationFrame(depth);
+  }
+  const startDepth = () => { if (!pyRaf) pyRaf = requestAnimationFrame(depth); };
+  addEventListener('scroll', startDepth, { passive: true });
+  let dT = 0;
+  addEventListener('resize', () => { clearTimeout(dT); dT = setTimeout(() => { measure(); startDepth(); }, 120); });
+  reduceMQ.addEventListener('change', startDepth);
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => { measure(); startDepth(); });
+  startDepth();
+
+  /* ---------- depth further down: small offsets as each block passes the middle of the screen ----------
+     Negative = the piece moves a little slower than the page (farther away). Pixel offsets for whole blocks;
+     percentage offsets for photos and drawings, which sit oversized inside their frames. Wider screens only; off under reduced motion. */
+  const drift = [
+    ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)>span:not(.rw)')].map(el => ({ el, f: -0.06 })),
+    ...[...D.querySelectorAll('.kfn')].map(el => ({ el, f: -0.05 })),
+    ...[...D.querySelectorAll('.kfcv')].map(el => ({ el, f: -0.025 })),
+    ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2 })),
+    ...[...D.querySelectorAll('.cd .cimg, .kfcv img')].map(el => ({ el, pct: el.matches('.cimg') ? 8 : 6, ref: el.parentElement }))
+  ];
+  drift.forEach(d => { d.t = 0; });
+  let drRaf = 0, drOn = false;
+  function driftFrame() {
+    drRaf = 0;
+    const on = !reduce && !smallMQ.matches;
+    if (on !== drOn) { drOn = on; R.classList.toggle('drift', on); if (!on) drift.forEach(d => { d.el.style.translate = ''; d.t = 0; }); }
+    if (!on) return;
+    const vh = innerHeight, mid = vh / 2;
+    const reads = drift.map(d => {
+      const r = (d.ref || d.el).getBoundingClientRect();
+      const top = r.top - (d.ref ? 0 : d.t);
+      if (top > vh * 1.2 || top + r.height < -vh * 0.2) return null;
+      return top + r.height / 2 - mid;
+    });
+    drift.forEach((d, i) => {
+      const off = reads[i];
+      if (off === null) return;
+      if (d.pct) d.el.style.translate = '0 ' + (Math.max(-1, Math.min(1, off / vh)) * d.pct).toFixed(2) + '%';
+      else { d.t = off * d.f; d.el.style.translate = '0 ' + d.t.toFixed(2) + 'px'; }
+    });
+  }
+  const startDrift = () => { if (!drRaf) drRaf = requestAnimationFrame(driftFrame); };
+  addEventListener('scroll', startDrift, { passive: true });
+  addEventListener('resize', startDrift);
+  reduceMQ.addEventListener('change', startDrift);
+  smallMQ.addEventListener('change', startDrift);
+  startDrift();
+
+  /* ---------- headlines rise line by line as they come into view ----------
+     Each word sits in its own clipped box; words on the same visual line share a delay, so a line rises as one. */
+  const riseEls = [...D.querySelectorAll('.hlh h2, .kfb, .kfhd h2, .bridge p:not(.bsub), .close h2')];
+  if (!reduce && 'IntersectionObserver' in window && riseEls.length) {
+    const wrapWords = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = D.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(D.createTextNode(t)); return; }
+            const w = D.createElement('span'), i = D.createElement('span');
+            w.className = 'rw'; i.className = 'rwi'; i.textContent = t; w.appendChild(i); frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) wrapWords(n);
+      });
+    };
+    const setDelays = el => {
+      let top = null, line = -1;
+      el.querySelectorAll('.rw').forEach(w => {
+        const t = Math.round(w.offsetTop);
+        if (top === null || Math.abs(t - top) > 4) { top = t; line++; }
+        w.style.setProperty('--ln', line);
+      });
+    };
+    riseEls.forEach(el => { wrapWords(el); el.classList.add('rise-on'); setDelays(el); });
+    let rT = 0;
+    addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => riseEls.forEach(setDelays), 150); });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('risen'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    riseEls.forEach(el => io.observe(el));
+  }
+
   /* ---------- start ---------- */
   setCursor();
   update();
