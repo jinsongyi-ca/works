@@ -623,3 +623,15 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .rise-on .rwi{display:inline-block;transform:translateY(108%);transition:transform 1s cubic-bezier(.19,.8,.22,1) calc(var(--ln,0) * 110ms)}
 .risen .rwi{transform:none}
 @media (prefers-reduced-motion:reduce){.rise-on .rwi{transform:none;transition:none}}
+
+/* ---------- the opening folds under the name (js sets translate and --cut) ---------- */
+.hero .namerow{position:relative;z-index:3}
+.hero .pos,.hero .who,.hero .hcta{position:relative;--cut:-40px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent var(--cut),#000 calc(var(--cut) + var(--f,20px)));
+  mask-image:linear-gradient(to bottom,transparent var(--cut),#000 calc(var(--cut) + var(--f,20px)))}
+.hero .pos{z-index:2;--f:38px}.hero .who{z-index:1;--f:24px}.hero .hcta{--f:14px}
+@media (max-width:767px){.hero .proof{position:relative}}
+/* the logo row is the curtain: a solid band from its rule to the foot of the opening, full width */
+.proof{z-index:4}
+.proof::before{content:"";position:absolute;z-index:-1;top:0;bottom:-120px;left:calc(var(--m) * -1);right:calc(var(--m) * -1);background:var(--paper)}
+@media (prefers-reduced-motion:reduce){.hero .pos,.hero .who,.hero .hcta{-webkit-mask-image:none;mask-image:none}}

@@ -625,28 +625,58 @@
   }
 
 
-  /* ---------- depth: the opening's layers move at different speeds ----------
-     Far layer (the 金) at about 0.45 of the scroll, the name at about 0.85, the line and the rest at full speed.
+  /* ---------- depth: the opening's layers fold under the name ----------
+     Speeds as a share of the scroll: the 金 0.45 (farthest), the name 0.2 (top sheet, lingers),
+     the line 0.85, the description 1.0, "See how I work" 1.15. Each faster layer slides up and tucks under the one above;
+     the part that has gone under fades out through a soft mask. The logo row moves with the page, no easing,
+     and its solid band rises like a curtain over the name and the 金.
      Uses the CSS translate property, so the entrance and writing animations (which use transform) are untouched.
-     Half the travel on small screens; off under reduced motion. */
-  const layers = [
-    ...[...hero.querySelectorAll('.g')].map(el => ({ el, k: 0.55 })),
-    { el: D.querySelector('.hero .namerow'), k: 0.15 }
-  ].filter(l => l.el);
-  let pyNow = scrollY, pyRaf = 0;
+     Off under reduced motion. */
+  const intro = D.querySelector('.hero .intro');
+  const nameEl = D.querySelector('.hero .namerow');
+  const stack = ['.pos', '.who', '.hcta'].map(q => intro && intro.querySelector(q)).filter(Boolean);
+  const far = [...hero.querySelectorAll('.g')];
+  const V = { name: 0.2, far: 0.45, stack: [0.85, 1, 1.15] };
+  let base = null, pyNow = scrollY, pyRaf = 0;
+  const measure = () => {
+    if (!nameEl) return;
+    const all = [nameEl, ...stack];
+    all.forEach(el => { el.style.translate = ''; });
+    base = all.map(el => ({ top: el.offsetTop, h: el.offsetHeight }));
+  };
   function depth() {
     pyRaf = 0;
+    if (!base) measure();
+    if (!base) return;
     const target = reduce ? 0 : Math.min(scrollY, hero.offsetHeight);
-    pyNow += (target - pyNow) * 0.16;
+    const instant = window.__sjDepthInstant === true;
+    pyNow = instant ? target : pyNow + (target - pyNow) * 0.18;
     if (Math.abs(target - pyNow) < 0.1) pyNow = target;
-    const amp = smallMQ.matches ? 0.5 : 1;
-    layers.forEach(l => { l.el.style.translate = reduce ? '' : '0 ' + (pyNow * l.k * amp).toFixed(2) + 'px'; });
+    const y = pyNow;
+    if (reduce) {
+      [nameEl, ...stack, ...far].forEach(el => { el.style.translate = ''; el.style.opacity = ''; el.style.removeProperty('--cut'); });
+      return;
+    }
+    far.forEach(el => { el.style.translate = '0 ' + ((1 - V.far) * y).toFixed(2) + 'px'; });
+    const tn = (1 - V.name) * y;
+    nameEl.style.translate = '0 ' + tn.toFixed(2) + 'px';
+    let line = base[0].top + base[0].h + tn;           // the lower edge of everything above, in .intro coordinates
+    stack.forEach((el, i) => {
+      const t = (1 - V.stack[i]) * y, b = base[i + 1], top = b.top + t;
+      el.style.translate = '0 ' + t.toFixed(2) + 'px';
+      const cut = line - top;
+      el.style.setProperty('--cut', Math.max(-40, cut).toFixed(1) + 'px');
+      el.style.opacity = (1 - 0.25 * Math.min(1, Math.max(0, cut / b.h))).toFixed(3);
+      line = Math.max(line, top + b.h);
+    });
     if (pyNow !== target) pyRaf = requestAnimationFrame(depth);
   }
   const startDepth = () => { if (!pyRaf) pyRaf = requestAnimationFrame(depth); };
   addEventListener('scroll', startDepth, { passive: true });
-  addEventListener('resize', startDepth);
+  let dT = 0;
+  addEventListener('resize', () => { clearTimeout(dT); dT = setTimeout(() => { measure(); startDepth(); }, 120); });
   reduceMQ.addEventListener('change', startDepth);
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => { measure(); startDepth(); });
   startDepth();
 
   /* ---------- headlines rise line by line as they come into view ----------
