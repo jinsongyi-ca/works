@@ -635,3 +635,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .proof{z-index:4}
 .proof::before{content:"";position:absolute;z-index:-1;top:0;bottom:-120px;left:calc(var(--m) * -1);right:calc(var(--m) * -1);background:var(--paper)}
 @media (prefers-reduced-motion:reduce){.hero .pos,.hero .who,.hero .hcta{-webkit-mask-image:none;mask-image:none}}
+
+/* ---------- depth further down (js adds .drift on wider screens): photos and drawings sit oversized in their frames ---------- */
+.drift .cd .cimg{top:-10%;height:120%}
+.drift .kfcv img{position:relative;top:-8%;height:116%}

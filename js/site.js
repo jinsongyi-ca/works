@@ -679,6 +679,44 @@
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => { measure(); startDepth(); });
   startDepth();
 
+  /* ---------- depth further down: small offsets as each block passes the middle of the screen ----------
+     Negative = the piece moves a little slower than the page (farther away). Pixel offsets for whole blocks;
+     percentage offsets for photos and drawings, which sit oversized inside their frames. Wider screens only; off under reduced motion. */
+  const drift = [
+    ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)>span:not(.rw)')].map(el => ({ el, f: -0.06 })),
+    ...[...D.querySelectorAll('.kfn')].map(el => ({ el, f: -0.05 })),
+    ...[...D.querySelectorAll('.kfcv')].map(el => ({ el, f: -0.025 })),
+    ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2 })),
+    ...[...D.querySelectorAll('.cd .cimg, .kfcv img')].map(el => ({ el, pct: el.matches('.cimg') ? 8 : 6, ref: el.parentElement }))
+  ];
+  drift.forEach(d => { d.t = 0; });
+  let drRaf = 0, drOn = false;
+  function driftFrame() {
+    drRaf = 0;
+    const on = !reduce && !smallMQ.matches;
+    if (on !== drOn) { drOn = on; R.classList.toggle('drift', on); if (!on) drift.forEach(d => { d.el.style.translate = ''; d.t = 0; }); }
+    if (!on) return;
+    const vh = innerHeight, mid = vh / 2;
+    const reads = drift.map(d => {
+      const r = (d.ref || d.el).getBoundingClientRect();
+      const top = r.top - (d.ref ? 0 : d.t);
+      if (top > vh * 1.2 || top + r.height < -vh * 0.2) return null;
+      return top + r.height / 2 - mid;
+    });
+    drift.forEach((d, i) => {
+      const off = reads[i];
+      if (off === null) return;
+      if (d.pct) d.el.style.translate = '0 ' + (Math.max(-1, Math.min(1, off / vh)) * d.pct).toFixed(2) + '%';
+      else { d.t = off * d.f; d.el.style.translate = '0 ' + d.t.toFixed(2) + 'px'; }
+    });
+  }
+  const startDrift = () => { if (!drRaf) drRaf = requestAnimationFrame(driftFrame); };
+  addEventListener('scroll', startDrift, { passive: true });
+  addEventListener('resize', startDrift);
+  reduceMQ.addEventListener('change', startDrift);
+  smallMQ.addEventListener('change', startDrift);
+  startDrift();
+
   /* ---------- headlines rise line by line as they come into view ----------
      Each word sits in its own clipped box; words on the same visual line share a delay, so a line rises as one. */
   const riseEls = [...D.querySelectorAll('.hlh h2, .kfb, .kfhd h2, .bridge p:not(.bsub), .close h2')];

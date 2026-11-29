@@ -15,6 +15,13 @@ Driven by a cold HR / hiring-manager review. Positioning, structure and copy wer
 - **Timeline.** Adds "Independent ventures" (2025, per the résumé) and fills "Next". "Told above ↑" became "Read the case: <name> →", which opens the panel. Toolkit gains "Languages · English and Mandarin (bilingual)".
 - The copy itself lives in `index.html`; the case text there is the source of truth.
 
+## 2026-11 Depth on scroll (overrides everything below where they differ)
+- Opening, as layers: the 金 is farthest (moves at about 0.45 of the scroll). SONNY JIN with (Song-yi) and 金松毅 is the top sheet and lingers (about 0.2). Below it, faster each: "I turn market data into strategies and proposals that win." (0.85), the self-intro (1.0), "See how I work" (1.15). Each faster layer slides up and tucks under the one above; the part that has gone under is cut by a short soft mask edge and the layer dims slightly (to 75%), so lines never sit on top of each other. In the end all three are folded under the name.
+- The logo row moves exactly with the page (no easing) and carries a solid paper band from its rule to the foot of the opening, full width: it rises like a curtain over the name and the 金, and Highlights follows.
+- Further down, small offsets as each block passes the middle of the screen, wider than 767px only: section heads (Highlights, Case files) and the grey bridge line lag slightly; Case files numbers lag, the drawings lag a little and their art drifts inside its frame; company card photos drift inside their frames (photos sit oversized, 120%); the Contact 金 lags more (0.2).
+- Headlines rise line by line as they come into view (Highlights, "That's what happened / Here's how I think", Case files, the bridge, Contact): each line slides up from behind an invisible edge, 1s, 0.11s between lines, once.
+- Implemented with the CSS `translate` property so the entrance and the 金 write-in (which use `transform`) are untouched. Phones keep the opening layers and the headline rise. Reduced motion: none of this; the page is static as before.
+
 ## 2026-11 Case files (overrides everything below where they differ)
 
 Agreed with Sonny on 2026-11-28. A second section that shows how he thinks, after Highlights shows what he achieved.
