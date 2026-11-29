@@ -274,28 +274,32 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .kfchip:hover{color:var(--ink);border-color:var(--champ)}
 .kfchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .kfchip:focus-visible,.kfmore:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.kfgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.kfgrid{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .kfc[hidden]{display:none}
 .kfc.rise{animation:kfrise .5s var(--ease) both}
-.kfa{display:flex;flex-direction:column;height:100%;background:var(--paper-raised);border:1px solid var(--line);color:var(--ink);text-decoration:none;
-  transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .4s var(--ease)}
-.kfcv{position:relative;display:block;aspect-ratio:360/200;overflow:hidden;background:#0B0C0E}
+/* Case files read as an index (rows), so they never look like the company cards above */
+.kfa{display:grid;grid-template-columns:112px minmax(0,1fr) auto 220px;align-items:center;grid-template-rows:1fr auto 1fr;column-gap:36px;row-gap:6px;padding:24px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
+  transition:background-color .3s var(--ease)}
+.kfn{grid-column:1;grid-row:1/4;font:400 56px/1 var(--serif);letter-spacing:-.02em;color:var(--champ);transition:transform .4s var(--ease)}
+.kfcv{grid-column:4;grid-row:1/4;position:relative;display:block;width:220px;aspect-ratio:360/200;overflow:hidden;background:#0B0C0E}
 .kfcv img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .kfcv::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:32px;background:var(--champ);transition:width .5s var(--ease)}
-.kfcb{display:flex;flex-direction:column;gap:8px;padding:20px 22px 22px;flex:1}
+.kfcb{display:contents}
+.kfch,.kft,.kfcat{grid-column:2}
+.kfgn{display:none}
+.kfch{grid-row:1;align-self:end}.kft{grid-row:2}.kfcat{grid-row:3;align-self:start}
 .kfch{font-size:11px;color:var(--gold-small)}
-.kft{font:700 24px/1.2 var(--serif)}
+.kft{font:700 28px/1.2 var(--serif)}
 .kfcat{font-size:14px;color:var(--muted)}
-.kfft{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:auto;padding-top:10px}
+.kfft{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
 .kftag{font-size:13px;color:var(--muted)}
-.kfgo{color:var(--gold-small);flex:none}
+.kfgo{color:var(--gold-small)}
 .kfa:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 @media (hover:hover) and (pointer:fine){
-  .kfgo{opacity:0;transform:translateX(-8px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
-  .kfa:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgba(11,12,14,.12);border-color:var(--champ)}
+  .kfa:hover{background:var(--paper-raised)}
+  .kfa:hover .kfn{transform:translateX(8px)}
   .kfa:hover .kfcv img{transform:scale(1.06)}
   .kfa:hover .kfcv::after,.kfa:focus-visible .kfcv::after{width:100%}
-  .kfa:hover .kfgo,.kfa:focus-visible .kfgo{opacity:1;transform:none}
 }
 .kfall{margin-top:32px;text-align:center}
 .kfmore{all:unset;font:700 12px/16px var(--serif);letter-spacing:.18em;text-transform:uppercase;box-sizing:border-box;cursor:pointer;border:1px solid var(--ink);padding:14px 22px 13px;min-height:44px;transition:background-color .2s var(--ease),color .2s var(--ease)}
@@ -390,7 +394,10 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .no-js .kfclose,.no-js .kfnav{display:none}
 .no-js .kfe{margin-top:56px}
 @media (max-width:1023px){
-  .kfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kfa{grid-template-columns:72px minmax(0,1fr) 180px;column-gap:24px}
+  .kfn{font-size:40px}
+  .kfcv{grid-column:3;width:180px}
+  .kfft{display:none}
   .kfbody{grid-template-columns:minmax(0,1fr);gap:28px}
   .kfhint{display:none}
   .kfup{width:auto;flex:1}
@@ -400,8 +407,10 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .kfb{font-size:28px}
   .kfhd{margin-top:44px}
   .kfhd h2{font-size:34px}
-  .kfgrid{grid-template-columns:minmax(0,1fr);gap:18px}
-  .kfgo{display:none}
+  .kfa{grid-template-columns:40px minmax(0,1fr) 84px;grid-template-rows:auto auto 1fr;column-gap:14px;padding:18px 0}
+  .kfn{font-size:30px;align-self:start}
+  .kfcv{width:84px;aspect-ratio:1;align-self:start}
+  .kft{font-size:19px}
   .kfband{padding:76px var(--m) 24px;min-height:0}
   .kfnum{font-size:150px;right:-.04em}
   .kfchn{font-size:30px}
