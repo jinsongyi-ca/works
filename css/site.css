@@ -92,7 +92,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .plabel{flex:none;color:var(--muted);white-space:nowrap;line-height:20px}
 .mq{flex:1;min-width:0;overflow:hidden;padding:10px 0;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
-.mqt{display:flex;width:max-content;animation:mq 70s linear infinite}
+.mqt{display:flex;width:max-content;animation:mq 115s linear infinite}
 /* one loop: 9 worked logos, a dot, 12 pitched logos, a dot at the seam; two identical halves */
 .mqs{display:flex;flex:none;align-items:center;gap:56px;padding-right:56px}
 .sep{flex:none;width:4px;height:4px;border-radius:50%;background:var(--line)}
@@ -151,7 +151,11 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .cd::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(to bottom,rgba(11,12,14,.72),rgba(11,12,14,.18) 34%,rgba(11,12,14,.25) 50%,rgba(11,12,14,.9) 100%)}
 .ctop,.cbot{display:flex;flex-direction:column;padding:22px 24px}
-.cco{font:700 26px/1.15 var(--serif)}
+.cco{font:700 26px/1.15 var(--serif);display:block}
+.clogo{display:block;height:var(--lh);width:auto;max-width:100%;object-fit:contain;object-position:left center}
+.csub{margin-top:10px;color:rgba(255,255,255,.86);letter-spacing:.14em}
+.cco+.crl{margin-top:14px}
+.csub+.crl{margin-top:4px}
 .crl{margin-top:8px;color:rgba(255,255,255,.86);letter-spacing:.14em}
 .cnum{font:400 64px/1 var(--serif);letter-spacing:-.02em}
 .card.small .cnum{font-size:46px}
@@ -238,6 +242,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .card{grid-column:1/-1}
   .cd,.card.small .cd{min-height:0}
   .ctop{padding:20px 20px 64px}
+  .clogo{height:calc(var(--lh) * .9)}
   .cbot{padding:0 20px 20px}
   .cnum,.card.small .cnum{font-size:44px}
   .chook,.card.small .chook{font-size:18px}
@@ -451,6 +456,14 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .hl-node .mk{width:10px;height:10px;border-radius:0;border:0;background:var(--champ)}
 .next-node .mk{border-color:var(--ink)}
 .bd{padding-left:12px}
+.node{grid-template-rows:auto 1fr}
+.node>.yr{grid-column:1;grid-row:1}
+.node>.mk{grid-column:2;grid-row:1}
+.node>.bd{grid-column:3;grid-row:1/span 2}
+/* employer and school logos under the year: grey until the growing trunk reaches them */
+.tlogo{grid-column:1;grid-row:2;justify-self:end;margin-top:14px;line-height:0}
+.tlogo img{display:block;height:var(--lh);width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
+.tlogo.on img{filter:none}
 .org{margin:0;font:400 28px/1.2 var(--serif)}
 .rl{display:block;margin-top:8px;color:var(--muted)}
 .sm{display:block;margin-top:10px;font-size:18px;line-height:1.5;max-width:60ch;color:var(--ink)}
@@ -592,11 +605,13 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .bridge p{font-size:28px}
   .road{padding-left:0}
   .trunk{left:7px}
-  .node{grid-template-columns:16px minmax(0,1fr);row-gap:4px;padding:20px 0}
-  .yr{grid-column:2;grid-row:1;text-align:left;padding:0 0 0 12px}
-  .mk{grid-column:1;grid-row:1/3;margin-top:3px}
+  .node{grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto;row-gap:4px;padding:20px 0}
+  .node>.yr{grid-column:2;grid-row:1;text-align:left;padding:0 0 0 12px}
+  .node>.mk{grid-column:1;grid-row:1/4;margin-top:3px}
   .mk::after{display:none}
-  .bd{grid-column:2}
+  .node>.bd{grid-column:2;grid-row:3}
+  .tlogo{grid-column:2;grid-row:2;justify-self:start;margin:10px 0 8px 12px}
+  .tlogo img{height:calc(var(--lh) * .8)}
   .org{font-size:23px}
   .close{padding:110px var(--m) 120px;min-height:100svh}
   .g.found{width:78vw;right:-22vw;top:auto;bottom:90px}

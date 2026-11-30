@@ -1,5 +1,53 @@
 [
  {
+  "id": "aramark",
+  "name": "Aramark",
+  "group": "worked",
+  "file": "img/logos/aramark.svg",
+  "height": 24,
+  "aspect": 3.83
+ },
+ {
+  "id": "complete",
+  "name": "Complete Purchasing Services",
+  "group": "worked",
+  "file": "img/logos/complete.png",
+  "height": 20,
+  "aspect": 5.44
+ },
+ {
+  "id": "maple-diversity",
+  "name": "Maple Diversity Communications",
+  "group": "worked",
+  "file": "img/logos/maple.png",
+  "height": 24,
+  "aspect": 7.62
+ },
+ {
+  "id": "neo-soul",
+  "name": "NEO SOUL Entertainment",
+  "group": "worked",
+  "file": "img/logos/neosoul.png",
+  "height": 30,
+  "aspect": 3.55
+ },
+ {
+  "id": "sparklease",
+  "name": "SparkLease",
+  "group": "worked",
+  "file": "img/logos/sparklease.png",
+  "height": 19,
+  "aspect": 6.98
+ },
+ {
+  "id": "caotai",
+  "name": "CAOTAI Music",
+  "group": "worked",
+  "file": "img/logos/caotai.png",
+  "height": 28,
+  "aspect": 4.06
+ },
+ {
   "id": "ikea",
   "name": "IKEA",
   "group": "worked",
