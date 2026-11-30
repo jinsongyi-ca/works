@@ -78,8 +78,10 @@
   D.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openPanel(+b.dataset.i, b)));
 
   /* ---------- timeline ---------- */
-  const road = D.querySelector('.road'), trunk = $('trunk');
+  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo');
   function updateTrunk() {
+    const edge = innerHeight * 0.75;
+    tlogos.forEach(l => l.classList.toggle('on', reduce || l.getBoundingClientRect().top < edge));
     if (reduce) { trunk.style.transform = 'scaleY(1)'; return; }
     const r = road.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height));

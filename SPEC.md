@@ -15,6 +15,16 @@ Driven by a cold HR / hiring-manager review. Positioning, structure and copy wer
 - **Timeline.** Adds "Independent ventures" (2025, per the résumé) and fills "Next". "Told above ↑" became "Read the case: <name> →", which opens the panel. Toolkit gains "Languages · English and Mandarin (bilingual)".
 - The copy itself lives in `index.html`; the case text there is the source of truth.
 
+## 2026-11 Company logos (overrides everything below where they differ)
+
+Agreed with Sonny on 2026-11-30, to give the page more images and less text.
+
+- **Worked with.** Six employer logos lead the row, then the nine client brands: Aramark, Complete (CPS), Maple Diversity, NEO SOUL, SparkLease, CAOTAI Music. Aramark sits right before Complete so the parent name is seen first. The loop runs 115s so each logo keeps the old pace. Same grey at rest, colour on hover.
+- **Company cards.** The company name at the top of each card is the company's white logo (`img/logos/*-white.png`, Live Nation uses `img/hero/live-nation-logo.svg`), with the name as alt text. Complete Purchasing Services adds a small caps line "An Aramark company"; CAOTAI Music adds "CAOTAI Music · Beijing", because the logo is Chinese (草台回声) and its English line is too small to read. NEO SOUL uses the "Neosoul Entertainment 新魂娱乐" lockup; never the square "NEWSOUL" version.
+- **Timeline.** Each employer and school shows its logo under the year (desktop) or between the year and the name (phones). Logos are grey until the growing trunk reaches them, then turn to colour (0.6s); scrolling back up returns them to grey. Schools use the business school marks: Eberhardt School of Business (University of the Pacific) and Schulich School of Business. Independent ventures, Toolkit and Next have no logo. The logo is decorative (`aria-hidden`); the name stays as text.
+- **CPS logo.** Only the COMPLETE mark; never the 50th anniversary mark beside it.
+- Logo sources: Sonny's uploads (Complete, Maple, NEO SOUL, SparkLease, CAOTAI), cleaned to transparent PNG; Schulich SVG from schulich.yorku.ca; Eberhardt lockup from Pacific's brand identity site (publications.pacific.edu); Aramark is `img/hero/aramark-logo.svg` with the wordmark in Aramark red for light backgrounds.
+
 ## 2026-11 Depth on scroll (overrides everything below where they differ)
 - Opening, as layers: the 金 is farthest (moves at about 0.45 of the scroll). SONNY JIN with (Song-yi) and 金松毅 is the top sheet and lingers (about 0.2). Below it, faster each: "I turn market data into strategies and proposals that win." (0.85), the self-intro (1.0), "See how I work" (1.15). Each faster layer slides up and tucks under the one above; the part that has gone under is cut by a short soft mask edge and the layer dims slightly (to 75%), so lines never sit on top of each other. In the end all three are folded under the name.
 - The logo row moves exactly with the page (no easing) and carries a solid paper band from its rule to the foot of the opening, full width: it rises like a curtain over the name and the 金, and Highlights follows.
