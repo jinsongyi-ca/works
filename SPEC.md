@@ -150,8 +150,8 @@ The accent is always a fill (chips, marker band, underline), never a text colour
 - Hook: The most volatile industry. The fiercest competition. I started a company there anyway.
 - THE GAP: Chinese students in the US had little to go out for. Chinese indie music was booming back home. Nobody connected the two.
 - THE MOVE: We brought the artists to US stages. With no market data, I built forecasting and pricing models to pick venues, size cities and price tickets.
-- THE RESULT: 19 concerts, forecasts within 5%. US$600K revenue, US$250K raised across two rounds, and a US$6.3M valuation in two years.
-- Number: US$ 6.3 M · VALUATION IN TWO YEARS
+- THE RESULT: 19 concerts, forecasts within 5%. US$600K in revenue and US$250K in angel funding, with an independent US$6.3M valuation in under two years.
+- Number: US$ 6.3 M · INDEPENDENT VALUATION (note: third-party valuation, April 2018; US$250K from one angel investor, in two tranches)
 - Abilities: Problem solving, Analysis, Execution
 
 **Maple Diversity** · role: STRATEGIC PARTNERSHIPS MANAGER · 2023–2024
@@ -240,7 +240,7 @@ Timeline ("the whole road"), not prototyped; build to this description in the sa
 
 Nodes:
 1. 2015–2019 · University of the Pacific · B.Sc. Summary: Started building before graduating. Details: PIES (Pacific Innovation and Entrepreneurship Summit) Award winner; two-time Dean's Honor Roll; co-founded NEO SOUL in 2016.
-2. 2016–2020 · NEO SOUL Entertainment · Co-founder. Highlight (condensed). Summary: Brought Chinese indie artists to US stages; 19 concerts, raised 2 rounds, US$6.3M valuation.
+2. 2016–2020 · NEO SOUL Entertainment · Co-founder. Highlight (condensed). Summary: Brought Chinese indie artists to US stages; 19 concerts, US$250K raised, independently valued at US$6.3M.
 3. 2021 · CAOTAI Music · Artist Operations Manager. Highlight. Summary: From a Beijing label to SXSW and The New York Times.
 4. 2021–2023 · Schulich School of Business, York University · MBA. Summary: Ranked No. 1 in Canada and 21st in the world by The Economist (2021). Graduated with distinction (GPA A-). Details: Joyce Zemans Award of Achievement; IMASCO Awards in Art and Administration; Dean's Honour List; Graduate Diploma in Media Management, earned concurrently.
 5. 2022–2023 · Live Nation Entertainment · Team Lead, Strategy Consultant (MBA consulting engagement). Highlight. Summary: A seven-year roadmap the client adopted.
