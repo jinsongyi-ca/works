@@ -122,7 +122,7 @@
   /* ---------- the work: a full-screen Cover Flow viewer ----------
      Rows are built from the hidden .evd blocks in the HTML (one row per work group). The active item faces front;
      neighbours turn 55deg toward it and sit back. Click a side item to bring it front; click the front item to expand it. */
-  const cf = $('cf'), cfb = $('cfb'), cft = $('cft'), cfz = $('cfz'), cfzi = $('cfzi'), cfzc = $('cfzc');
+  const cf = $('cf'), cfb = $('cfb'), cft = $('cft'), cfz = $('cfz'), cfzi = $('cfzi'), cfzc = $('cfzc'), cfzt = $('cfzt');
   const flatMQ = matchMedia('(max-width: 767px)');
   let panelOpen = false, zoomOpen = false, panelFor = -1, panelReturn = null, rows = [], curRow = 0, zoom = null, cfTimer = 0;
   const flat = () => reduce || flatMQ.matches;
@@ -134,7 +134,7 @@
       const title = f.title.replace(/^Spotify:\s*/, '');
       entries.push({ type: 'spot', src: f.dataset.src || f.src, title, ratio: 1 });
     });
-    item.querySelectorAll('.shot img').forEach(im => entries.push({ type: 'img', src: im.dataset.src || im.getAttribute('src'), alt: im.alt, spot: im.dataset.spotify || '', title: im.dataset.title || '', ratio: (+im.getAttribute('width') || 4) / (+im.getAttribute('height') || 3) }));
+    item.querySelectorAll('.shot img').forEach(im => entries.push({ type: 'img', src: im.dataset.src || im.getAttribute('src'), alt: im.alt, spot: im.dataset.spotify || '', title: im.dataset.title || '', caption: im.dataset.caption || '', ratio: (+im.getAttribute('width') || 4) / (+im.getAttribute('height') || 3) }));
     const press = item.querySelector('a.press');
     if (press) entries.push({ type: 'press', href: press.href, outlet: press.querySelector('b').textContent, year: (press.querySelector('span').textContent.match(/\d{4}/) || [''])[0], ratio: 0.8 });
     return { chip, label, note: [note && note.textContent.trim(), summ && summ.textContent.trim()].filter(Boolean).join('. '), entries };
@@ -265,6 +265,7 @@
     cfzi.innerHTML = tileHTML(e, true) + (player
       ? `<iframe src="${player}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify: ${e.title}"></iframe>` : '');
     cfzi.className = 'cfzi ' + e.type + (e.type === 'img' && player ? ' withspot' : '');
+    cfzt.textContent = e.caption || ''; cfzt.hidden = !e.caption;
     cfzc.textContent = `${row.g.label} · ${zoom.k + 1} / ${row.items.length}`;
   }
   function openZoom(r, k) {
