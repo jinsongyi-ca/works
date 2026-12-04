@@ -491,6 +491,8 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 /* ---------- close ---------- */
 .close{position:relative;min-height:100vh;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:140px var(--m) 140px}
 .cbody{position:relative;z-index:2;max-width:900px}
+.me{display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 0 28px;box-shadow:0 0 0 1px var(--line)}
+@media (max-width:767px){.me{width:76px;height:76px;margin-bottom:22px}}
 .close h2{margin:0;font:400 clamp(44px,4.6vw,68px)/1.08 var(--serif);max-width:18ch}
 .seek{margin-top:20px;font-size:19px;color:var(--muted)}
 .echo{margin-top:40px;font-size:17px;color:var(--gold-small)}
