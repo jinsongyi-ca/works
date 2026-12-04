@@ -2,11 +2,18 @@
 
 Build spec for Sonny Jin's résumé website. Everything here has been decided with Sonny; do not redesign. Where this file and a prototype disagree, this file wins. Where this file is silent, follow the prototypes, then `brand/BRAND.md`.
 
+## 2026-12 Résumé alignment (overrides everything below where they differ)
+
+Matched to the Dec 2026 résumé, agreed with Sonny on 2026-12-04.
+
+- **Positioning words.** "Partnerships" is gone from the page title, og/twitter titles, the share image (og.png kicker: MARKETING STRATEGY · BRAND · CONSUMER INSIGHTS), the hero subline, the Contact line and the Next node. Use "consumer insights" instead. The Maple job title (Strategic Partnerships Manager) stays because it is the real title.
+- **Timeline.** Adds 2020 Independent Consultant and 2023 CloudGate Entertainment (MBA internship); "Independent ventures" becomes 2024–2025 Outlier.ai, placed before CPS. Logos: CloudGate (Sonny's white file recoloured to ink, `img/logos/cloudgate.png`), Outlier (stacked mark and wordmark, white background removed, `img/logos/outlier.png`), and for Independent Consultant a made mark: the 金 seal with INDEPENDENT / CONSULTANT in letterspaced Caladea caps (`img/logos/independent.png`). Pacific shows the major. Toolkit adds PowerPoint. Node text is under "Nodes" in section 7.
+
 ## 2026-11 redesign (overrides everything below where they differ)
 
 Driven by a cold HR / hiring-manager review. Positioning, structure and copy were confirmed with Sonny; do not reopen them.
 
-- **Positioning.** A strategist who turns data into proposals and strategy, for mainstream markets. Not "a multicultural marketer". Hero line: "I turn market data into strategies and proposals that win." Subline: "Marketing strategy, partnerships and product marketing across live entertainment, consumer brands and automotive. MBA, Schulich. Toronto." The old line "When the answer isn't there yet, I go find it." moves to the foot of Contact as an echo.
+- **Positioning.** A strategist who turns data into proposals and strategy, for mainstream markets. Not "a multicultural marketer". Hero line: "I turn market data into strategies and proposals that win." Subline: "Marketing strategy, consumer insights and product marketing across live entertainment, consumer brands and automotive. MBA, Schulich. Toronto." The old line "When the answer isn't there yet, I go find it." moves to the foot of Contact as an echo.
 - **The site tells the same story as the résumé.** Titles, dates and number definitions match the résumé word for word. Every big number carries a footnote (period, source, or "projected"). Never imply cause (Live Nation: "Since then" states order, not cause). No negatives about past employers or colleagues. No dashes joining sentences.
 - **Page:** Hero → Worked with (9 brands actually served; pitched-only brands appear as text inside the cases) → Highlights (card grid) → Bridge → Timeline → Contact. The pinned highlights, the ability summary grid ("Proven, six times") and number count-up are removed. Target: about 6 screens at 1440×900.
 - **Highlights.** Six cards in a 12-column grid: Maple Diversity, Live Nation, NEO SOUL (380px, 4 columns each), then SparkLease, Complete Purchasing Services, CAOTAI Music (220px). Card: case photo under a dark veil, 3px accent bar, company, role and dates, the number and its label. Hover (0.25s): the image lifts to 1.03, the hook and "Open case →" rise in. Touch screens always show the hook. Two columns at 768–1023px, one under 768px.
@@ -21,7 +28,7 @@ Agreed with Sonny on 2026-11-30, to give the page more images and less text.
 
 - **Worked with.** Six employer logos lead the row, then the nine client brands: Aramark, Complete (CPS), Maple Diversity, NEO SOUL, SparkLease, CAOTAI Music. Aramark sits right before Complete so the parent name is seen first. The loop runs 115s so each logo keeps the old pace. Same grey at rest, colour on hover.
 - **Company cards.** The company name at the top of each card is the company's white logo (`img/logos/*-white.png`, Live Nation uses `img/hero/live-nation-logo.svg`), with the name as alt text. Complete Purchasing Services adds a small caps line "An Aramark company"; CAOTAI Music adds "CAOTAI Music · Beijing", because the logo is Chinese (草台回声) and its English line is too small to read. NEO SOUL uses the "Neosoul Entertainment 新魂娱乐" lockup; never the square "NEWSOUL" version.
-- **Timeline.** Each employer and school shows its logo under the year (desktop) or between the year and the name (phones). Logos are grey until the growing trunk reaches them, then turn to colour (0.6s); scrolling back up returns them to grey. Schools use the business school marks: Eberhardt School of Business (University of the Pacific) and Schulich School of Business. Independent ventures, Toolkit and Next have no logo. The logo is decorative (`aria-hidden`); the name stays as text.
+- **Timeline.** Each employer and school shows its logo under the year (desktop) or between the year and the name (phones). Logos are grey until the growing trunk reaches them, then turn to colour (0.6s); scrolling back up returns them to grey. Schools use the business school marks: Eberhardt School of Business (University of the Pacific) and Schulich School of Business. Toolkit and Next have no logo. The logo is decorative (`aria-hidden`); the name stays as text.
 - **CPS logo.** Only the COMPLETE mark; never the 50th anniversary mark beside it.
 - Logo sources: Sonny's uploads (Complete, Maple, NEO SOUL, SparkLease, CAOTAI), cleaned to transparent PNG; Schulich SVG from schulich.yorku.ca; Eberhardt lockup from Pacific's brand identity site (publications.pacific.edu); Aramark is `img/hero/aramark-logo.svg` with the wordmark in Aramark red for light backgrounds.
 
@@ -243,21 +250,24 @@ Timeline ("the whole road"), not prototyped; build to this description in the sa
 - Paper background, ink text. One vertical trunk (1px, `line` colour, drawn progressively as you scroll; this is the 松, the pine trunk). Each node branches right of the trunk. Years sit left of the trunk in caps; organisation and role to the right with a one-line summary.
 - Oldest to newest. Education nodes (Pacific, Schulich) start collapsed: the one-line summary stays visible, and DETAILS ↓ expands the list inline (0.4s height ease; several may be open; deep links like `#t-schulich` open it). Without JavaScript the details show.
 - Highlight nodes are condensed: a small filled champagne square on the trunk, the one-line summary, and "TOLD ABOVE ↑", which scrolls back to that highlight. Education nodes: hollow dot, collapsible details.
-- Just before the last node, a quiet TOOLKIT row: the small caps label TOOLKIT in the year column, no marker, and in `ink-muted`: SQL · Excel · Google Analytics · Tableau · Power BI · HubSpot · Smartsheet · NielsenIQ · Vividata · Claude Code.
+- Just before the last node, a quiet TOOLKIT row: the small caps label TOOLKIT in the year column, no marker, and in `ink-muted`: SQL · Excel · PowerPoint · Google Analytics · Tableau · Power BI · HubSpot · Smartsheet · NielsenIQ · Vividata · Claude Code.
 - Last node: "2026 · Next", which scrolls to the close.
 - Deep links `#t-pacific`, `#t-neo-soul`, `#t-caotai`, `#t-schulich`, `#t-live-nation`, `#t-maple`, `#t-aramark`, `#t-sparklease`.
 - No gap year node.
 
 Nodes:
-1. 2015–2019 · University of the Pacific · B.Sc. Summary: Started building before graduating. Details: PIES (Pacific Innovation and Entrepreneurship Summit) Award winner; two-time Dean's Honor Roll; co-founded NEO SOUL in 2016.
+1. 2015–2019 · University of the Pacific · B.Sc., Music Industry Studies. Summary: Started building before graduating. Details: PIES (Pacific Innovation and Entrepreneurship Summit) Award winner; two-time Dean's Honor Roll; co-founded NEO SOUL in 2016.
 2. 2016–2020 · NEO SOUL Entertainment · Co-founder. Highlight (condensed). Summary: Brought Chinese indie artists to US stages; 19 concerts, US$250K raised, independently valued at US$6.3M.
+2b. 2020 · Independent Consultant · Music and entertainment. Summary: Advised Migu Music on copyright acquisition and B2B licensing; drafted a China entry plan for the National R&B Hall of Fame.
 3. 2021 · CAOTAI Music · Artist Operations Manager. Highlight. Summary: From a Beijing label to SXSW and The New York Times.
 4. 2021–2023 · Schulich School of Business, York University · MBA. Summary: Ranked No. 1 in Canada and 21st in the world by The Economist (2021). Graduated with distinction (GPA A-). Details: Joyce Zemans Award of Achievement; IMASCO Awards in Art and Administration; Dean's Honour List; Graduate Diploma in Media Management, earned concurrently.
 5. 2022–2023 · Live Nation Entertainment · Team Lead, Strategy Consultant (MBA consulting engagement). Highlight. Summary: A seven-year roadmap the client adopted.
+5b. 2023 · CloudGate Entertainment · Canada Business Operations Manager (MBA internship). Summary: Built an artist market sizing model from listener data to match tour proposals to Toronto and Vancouver venues.
 6. 2023–2024 · Maple Diversity Communications · Strategic Partnerships Manager. Highlight. Summary: Signed IKEA and Tissot; revenue up 14%.
+6b. 2024–2025 · Outlier.ai · AI model training (contract). Summary: Contract work training AI models. (Replaces the old "Independent ventures" node, Dec 2026 résumé.)
 7. 2025 · Complete Purchasing Services (Aramark) · Program Marketing Manager. Highlight. Summary: An automated playbook that halved project management time.
 8. 2026 · SparkLease · Product Marketing Manager. Highlight. Summary: Turned screen space into a product for carmakers.
-9. 2026 · Next.
+9. 2026 · Next. Summary: A role where data has to become a decision. Marketing strategy, brand strategy and consumer insights. Based in Etobicoke, Toronto. Open to on-site, hybrid or remote. Available now.
 
 ## 8. Close
 
