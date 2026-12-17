@@ -262,7 +262,7 @@ Nodes:
 3. 2021 · CAOTAI Music · Artist Operations Manager. Highlight. Summary: From a Beijing label to SXSW and The New York Times.
 4. 2021–2023 · Schulich School of Business, York University · MBA. Summary: Ranked No. 1 in Canada and 21st in the world by The Economist (2021). Graduated with distinction (GPA A-). Details: Joyce Zemans Award of Achievement; IMASCO Awards in Art and Administration; Dean's Honour List; Graduate Diploma in Media Management, earned concurrently.
 5. 2022–2023 · Live Nation Entertainment · Team Lead, Strategy Consultant (MBA consulting engagement). Highlight. Summary: A seven-year roadmap the client adopted.
-5b. 2023 · CloudGate Entertainment · Canada Business Operations Manager (MBA internship). Summary: Built an artist market sizing model from listener data to match tour proposals to Toronto and Vancouver venues.
+5b. 2023 · CloudGate Entertainment · Canada Business Operations Manager (MBA internship). Summary: Built an artist market sizing model from listener data to match tour proposals to Canadian and US markets.
 6. 2023–2024 · Maple Diversity Communications · Strategic Partnerships Manager. Highlight. Summary: Signed IKEA and Tissot; revenue up 14%.
 6b. 2024–2025 · Outlier.ai · AI model training (contract). Summary: Contract work training AI models. (Replaces the old "Independent ventures" node, Dec 2026 résumé.)
 7. 2025 · Complete Purchasing Services (Aramark) · Program Marketing Manager. Highlight. Summary: An automated playbook that halved project management time.
