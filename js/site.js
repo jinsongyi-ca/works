@@ -23,25 +23,19 @@
 
   /* ---------- the gap, the move, the result ----------
      One glass capsule slides over three labels; the column under it reads in full, the other two go grey.
-     It runs on a spring, so it can be redirected or caught mid-way, stretches with its own speed and overshoots a little. */
+     It runs on a spring, so it can be redirected or caught mid-way, and settles without a bounce. */
   const stories = new Map();
   D.querySelectorAll('.seg').forEach(seg => {
     const btns = [...seg.querySelectorAll('.segb')], beats = [...seg.nextElementSibling.querySelectorAll('.beat')];
     const thumb = seg.querySelector('.segt'), lens = seg.querySelector('.segl'), last = btns.length - 1;
     let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = 0;
     const draw = () => {
-      /* left and right edges in segments. Speed stretches it; the ends of the track are walls: whatever would pass
-         a wall is squeezed out of the width instead, and the capsule springs back to full width as it settles. */
-      const s = Math.min(0.2, Math.abs(v) * 0.022) + lift * 0.04, n = last + 1;
-      const push = Math.min(0.26, 1.3 * Math.max(0, -x, x - last));
-      let l = x - s / 2, r = x + 1 + s / 2;
-      if (x < 0) { l = 0; r = 1 + s / 2 - push; } else if (x > last) { r = n; l = last - s / 2 + push; }
-      l = Math.max(0, l); r = Math.min(n, r);
-      const w = r - l, up = Math.min(1.13, 1 + lift * 0.1 + Math.max(0, 1 - w) * 0.35 - Math.max(0, w - 1) * 0.4);
-      const tf = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${up.toFixed(4)})`;
+      /* left and right edges in segments; what a hand pulls past either end is taken off the width, so it never leaves the track */
+      const l = Math.max(0, x), w = Math.min(last + 1, x + 1) - l;
+      const tf = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${(1 + lift * 0.04).toFixed(4)})`;
       thumb.style.transform = lens.style.transform = tf;
       lens.style.opacity = lift.toFixed(3);
-      thumb.style.opacity = (1 - lift * 0.75).toFixed(3);
+      thumb.style.opacity = (1 - lift * 0.5).toFixed(3);
     };
     const mark = k => {
       if (k === at) return;
@@ -51,12 +45,12 @@
     };
     const frame = t => {
       let dt = Math.min(0.05, (t - t0) / 1000 || 0.016); t0 = t;
-      const K = 210, C = 15.5;                                     // response about 0.43 s, damping ratio about 0.53
+      const K = 190, C = 27;                                       // response about 0.45 s, critically damped
       for (; dt > 0; dt -= 0.004) {
         const h = Math.min(0.004, dt);
         if (!held) { v += (K * (to - x) - C * v) * h; x += v * h; }
         const want = held || Math.abs(to - x) > 0.04 || Math.abs(v) > 0.5 ? 1 : 0;
-        lift += (want - lift) * h * (want ? 22 : 9);
+        lift += (want - lift) * h * (want ? 14 : 8);
       }
       const still = !held && Math.abs(to - x) < 0.001 && Math.abs(v) < 0.01 && lift < 0.01;
       if (still) { x = to; v = 0; lift = 0; }
@@ -797,30 +791,28 @@
 
 
   /* ---------- highlights: the page holds while the row of cards travels sideways ----------
-     Scrolling moves the row one to one, for one full lap, then the page goes on. A sideways swipe or a drag moves it
-     by hand, either way, without end. Each card is one element placed by its remainder, so nothing is duplicated. */
+     Scrolling down moves the row left one to one, from the first card to the last; then the page goes on.
+     There is one position, the page's own scroll: a sideways swipe, a drag and Tab all move that. */
   const hl = $('highlights'), stage = $('hlstage'), lis = [...hl.querySelectorAll('.card')];
-  let hzOn = false, step = 0, lap = 0, edge = 0, hand = 0, rowAt = 0, hzRaf = 0, hzT = 0, pull = null, pulled = false, sizeKey = '';
-  const mod = (a, n) => ((a % n) + n) % n;
-  const rowGoal = () => Math.max(0, Math.min(lap, scrollY - hl.offsetTop)) + hand;
-  /* The cards overlap like a hand of cards. At the left margin a card slows, shrinks and darkens while the next slides over it.
-     Speed works on them as weight: moving presses the row together and tips it, stopping lets it spring back past rest.
-     Each card has its own spring, a little softer the further right it lies, so the push runs through the row as a wave. */
+  let hzOn = false, step = 0, span = 0, wide = 0, room = 0, rowAt = 0, speed = 0, hzRaf = 0, hzT = 0, pull = null, pulled = false, sizeKey = '';
+  const held = y => Math.max(0, Math.min(span, y));
+  const rowGoal = () => held(scrollY - hl.offsetTop);
+  const moveTo = (x, soft) => scrollTo({ top: hl.offsetTop + held(x), behavior: soft ? behavior() : 'instant' });
+  /* The cards overlap: each lies over the one before. At the left margin a card slows, shrinks a little and darkens while the
+     next slides over it. Moving draws the row slightly closer together and stopping lets it breathe out again, with no bounce;
+     cards further right follow a touch later. */
   const press = lis.map(() => ({ u: 0, v: 0 }));
-  let speed = 0;
   const placeRow = () => lis.forEach((li, i) => {
-    const p = (mod(i * step - rowAt + edge, lap) - edge) / step, u = press[i].u;
-    const x = p < 0 ? p * step * 0.5 : p * step * (1 - 0.17 * u);
-    const sink = Math.min(1, Math.max(0, -p)), k = (1 - 0.08 * sink) * (1 - 0.035 * Math.abs(u));
-    li.style.transform = `perspective(1600px) translate3d(${x.toFixed(2)}px,0,0) rotateY(${(-7 * u).toFixed(2)}deg) scale(${k.toFixed(4)})`;
-    li.style.zIndex = Math.round((p + 3) * 100);
-    li.firstElementChild.style.setProperty('--dim', (0.5 * sink).toFixed(3));
+    const p = i - rowAt / step, u = press[i].u, sink = Math.min(1, Math.max(0, -p));
+    const x = p < 0 ? p * step * 0.5 : p * step * (1 - 0.06 * u);
+    li.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${((1 - 0.06 * sink) * (1 - 0.012 * Math.abs(u))).toFixed(4)})`;
+    li.firstElementChild.style.setProperty('--dim', (0.45 * sink).toFixed(3));
   });
   const springRow = dt => {
     const want = Math.max(-1, Math.min(1, speed / 2.4));
     let busy = false;
     press.forEach((s, i) => {
-      const p = Math.max(0, mod(i * step - rowAt + edge, lap) - edge) / step, K = 190 - 26 * p, C = 0.62 * Math.sqrt(K);
+      const K = 70 - 7 * Math.max(0, Math.min(4, i - rowAt / step)), C = 2 * Math.sqrt(K);      // critically damped: it never overshoots
       for (let t = dt / 1000; t > 0; t -= 0.004) { const h = Math.min(0.004, t); s.v += (K * (want - s.u) - C * s.v) * h; s.u += s.v * h; }
       if (Math.abs(want) < 0.004 && Math.abs(s.u) < 0.002 && Math.abs(s.v) < 0.01) s.u = s.v = 0; else busy = true;
     });
@@ -833,11 +825,12 @@
     const key = innerWidth + 'x' + stage.offsetHeight;
     if (key === sizeKey) return;
     sizeKey = key;
-    step = Math.round(lis[0].offsetWidth * 0.82);
-    lap = step * lis.length;
-    edge = step * 2;                                              // two places back a card is fully covered, so it can go round
+    wide = lis[0].offsetWidth;
+    step = Math.round(wide * 0.88);
+    room = lis[0].parentElement.clientWidth;
+    span = Math.max(0, step * (lis.length - 1) + wide - room);      // the last card ends on the right margin
     stage.style.setProperty('--vis', step + 'px');
-    hl.style.height = stage.offsetHeight + lap + 'px';
+    hl.style.height = stage.offsetHeight + span + 'px';
     rowAt = rowGoal();
     placeRow();
   }
@@ -846,8 +839,8 @@
     if (!hzOn) return;
     const dt = Math.min(50, t - hzT || 16); hzT = t;
     const goal = rowGoal(), gap = goal - rowAt, was = rowAt;
-    rowAt = pull && pulled ? goal : Math.abs(gap) < 0.2 ? goal : rowAt + gap * (1 - Math.exp(-dt / 75));
-    speed += ((dt ? (rowAt - was) / dt : 0) - speed) * Math.min(1, dt / 60);
+    rowAt = pull && pulled ? goal : Math.abs(gap) < 0.2 ? goal : rowAt + gap * (1 - Math.exp(-dt / 105));
+    speed += ((dt ? (rowAt - was) / dt : 0) - speed) * Math.min(1, dt / 90);
     if (rowAt === goal && Math.abs(speed) < 0.01) speed = 0;
     const busy = springRow(dt);
     placeRow();
@@ -860,8 +853,7 @@
   stage.addEventListener('wheel', e => {
     if (!hzOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();                                            // also keeps a sideways swipe from going Back
-    hand += e.deltaMode ? e.deltaX * 33 : e.deltaX;
-    runRow();
+    moveTo(rowGoal() + (e.deltaMode ? e.deltaX * 33 : e.deltaX));
   }, { passive: false });
   stage.addEventListener('dragstart', e => e.preventDefault());
   stage.addEventListener('pointerdown', e => {
@@ -875,12 +867,10 @@
       const dx = Math.abs(e.clientX - pull.x0);
       if (dx < 6 || dx < Math.abs(e.clientY - pull.y0)) return;
       pulled = true; stage.classList.add('held');
-      hand += rowAt - rowGoal();                                   // caught while gliding: carry on from here
-      pull.x0 = e.clientX; pull.from = hand;
+      pull.x0 = e.clientX; pull.from = rowAt;                        // caught while gliding: carry on from here
     }
-    hand = pull.from - (e.clientX - pull.x0);
+    moveTo(pull.from - (e.clientX - pull.x0));
     pull.trail.push([e.timeStamp, e.clientX]); if (pull.trail.length > 6) pull.trail.shift();
-    runRow();
   });
   const letGo = e => {
     if (!pull || e.pointerId !== pull.id) return;
@@ -888,7 +878,7 @@
     stage.classList.remove('held');
     if (!pulled) return;
     const [ta, xa] = g.trail[0], [tb, xb] = g.trail[g.trail.length - 1];
-    if (tb > ta && e.timeStamp - tb < 80) hand -= (xb - xa) / (tb - ta) * 220;
+    if (tb > ta && e.timeStamp - tb < 80) moveTo(rowGoal() - (xb - xa) / (tb - ta) * 220);
     runRow();
     setTimeout(() => { pulled = false; }, 0);
   };
@@ -897,24 +887,20 @@
   stage.addEventListener('click', e => { if (pulled) { e.preventDefault(); e.stopPropagation(); } }, true);
   /* Tab: the page stays held and the row turns to the focused card. The browser's own scroll-into-view is undone,
      because it cannot place an element inside a held section. */
-  const holdPage = y => scrollTo({ top: Math.max(hl.offsetTop, Math.min(hl.offsetTop + lap, y)), behavior: 'instant' });
-  const turnTo = i => {
-    const x = mod(i * step - rowGoal() + edge, lap) - edge;
-    if (x < 0 || x + lis[0].offsetWidth > stage.clientWidth) { hand += x > lap / 2 ? x - lap : x; runRow(); }
-  };
+  const turnTo = (i, from) => moveTo(Math.max(i * step + wide - room, Math.min(i * step, from)));
   stage.addEventListener('keydown', e => {
     if (!hzOn || e.key !== 'Tab') return;
     const i = lis.indexOf(e.target.closest('.card')), n = i + (e.shiftKey ? -1 : 1);
     if (i < 0 || !lis[n]) return;
     e.preventDefault();
     cards[n].focus({ preventScroll: true });
-    turnTo(n);
+    turnTo(n, rowGoal());
   });
   stage.addEventListener('focusin', e => {
     const i = lis.indexOf(e.target.closest('.card'));
     if (!hzOn || i < 0 || !R.classList.contains('kbd') || stage.contains(e.relatedTarget)) return;
-    const y = scrollY;
-    requestAnimationFrame(() => { holdPage(y); turnTo(i); });
+    const from = rowGoal();
+    requestAnimationFrame(() => turnTo(i, from));
   });
   hzMeasure();
 
