@@ -114,6 +114,7 @@ The cursor is the brand's light. Three behaviours, all quiet, all off when the v
 - **Hairlines, not boxes,** between rows and sections.
 - **Frosted bar.** Once the page scrolls, the top bar is translucent with a blur: black over the opening and Contact, white between them.
 - **The work is one click away.** "See the work" sits beside the company name at the top of each panel.
+- **Liquid glass.** Capsules and round buttons are clear glass with a bright rim; the one main action in a view is ink glass. Text, cards and panels stay solid.
 - **Everything answers a press.** Buttons and cards shrink slightly under the finger; links dim. In the work viewer, a row follows the hand one to one.
 
 ## Logo
@@ -123,6 +124,7 @@ The mark is a seal carrying one character, **金**, from the calligraphy of **Ya
 - **Seal** (`logos/sj-seal.svg`): champagne square with a fine `champagne-deep` edge, 金 in near-black `#14161A` (8.7:1), filling about 90% of the face. Favicon, avatar, inscription, sign‑off. Minimum 16px.
 - **Wordmark** (`logos/sj-wordmark.svg`): seal + SONNY JIN in the earlier serif, outlined. Not used on the site any more; to be redrawn in the sans serif before it is used again.
 - **Glyph** (`logos/sj-jin-glyph.svg`): the 金 alone in champagne, for the hidden background and large graphic use.
+- In the site's top bar only, the seal is a gold 金 on a glass tile.
 - Do not put the seal on a champagne fill, recolour it, rotate it, or set white 金 on champagne (unreadable).
 
 ## Iconography

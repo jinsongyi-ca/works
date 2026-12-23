@@ -2,6 +2,17 @@
 
 Build spec for Sonny Jin's résumé website. Everything here has been decided with Sonny; do not redesign. Where this file and a prototype disagree, this file wins. Where this file is silent, follow the prototypes, then `brand/BRAND.md`.
 
+## 2026-12 Less text, liquid glass (overrides everything below where they differ)
+
+Asked for by Songyi on 2026-12-23.
+
+- **Opening.** The line breaks before "and": "I turn market data into strategies / and proposals that win." "MBA, Schulich. Toronto." is gone from the subline.
+- **Highlights.** The page holds while the row of cards travels left with the scroll, for one full lap, then goes on. The row has no end: cards that leave on the left return on the right (each card is placed by its remainder, no clones). Sideways swipe and drag move it either way. Under reduced motion or without JS it is the old grid.
+- **Company panels, all six.** No role and date line (the role is on the card, the years are in the timeline), no company name repeated in the description, no footnote under the big number. This replaces the rule that every big number carries a footnote; sources stay in this file.
+- **The gap / The move / The result.** One capsule selector over the three columns. The chosen column is in ink, the other two in `#767676`. The capsule runs on a spring with a little overshoot, can be dragged or redirected mid-way, and turns into a clear lens while it moves. On phones the three texts stack.
+- **How I worked it** is folded behind a button (NEO SOUL, SparkLease, CAOTAI).
+- **Liquid glass.** Every capsule and round button is `.glass`; `.tint` is the same glass in ink for the one main action. The light follows the pointer. Chromium also bends what is behind the glass (displacement map); Safari and Firefox show the blurred version. The seal in the top bar is a gold 金 on a glass tile (`seal-glyph.svg`); favicon and footer keep the gold seal.
+
 ## 2026-12 Brand refresh (overrides everything below where they differ)
 
 Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in one step. `brand/BRAND.md` holds the full rules.
