@@ -114,7 +114,7 @@ The cursor is the brand's light. Three behaviours, all quiet, all off when the v
 - **Hairlines, not boxes,** between rows and sections.
 - **Frosted bar.** Once the page scrolls, the top bar is translucent with a blur: black over the opening and Contact, white between them.
 - **The work is one click away.** "See the work" sits beside the company name at the top of each panel.
-- **Liquid glass.** Capsules and round buttons are clear glass with a bright rim; the one main action in a view is ink glass. Text, cards and panels stay solid.
+- **Liquid glass.** Capsules and round buttons are frosted glass with a bright rim and no arrows. Text, cards and panels stay solid.
 - **Everything answers a press.** Buttons and cards shrink slightly under the finger; links dim. In the work viewer, a row follows the hand one to one.
 
 ## Logo

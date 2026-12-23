@@ -30,8 +30,15 @@
     const thumb = seg.querySelector('.segt'), lens = seg.querySelector('.segl'), last = btns.length - 1;
     let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = 0;
     const draw = () => {
-      const s = Math.min(0.2, Math.abs(v) * 0.022), up = lift * 0.1;
-      const tf = `translateX(${(x * 100).toFixed(2)}%) scale(${(1 + s + up * 0.5).toFixed(4)},${(1 - s * 0.7 + up * 1.4).toFixed(4)})`;
+      /* left and right edges in segments. Speed stretches it; the ends of the track are walls: whatever would pass
+         a wall is squeezed out of the width instead, and the capsule springs back to full width as it settles. */
+      const s = Math.min(0.2, Math.abs(v) * 0.022) + lift * 0.04, n = last + 1;
+      const push = Math.min(0.26, 1.3 * Math.max(0, -x, x - last));
+      let l = x - s / 2, r = x + 1 + s / 2;
+      if (x < 0) { l = 0; r = 1 + s / 2 - push; } else if (x > last) { r = n; l = last - s / 2 + push; }
+      l = Math.max(0, l); r = Math.min(n, r);
+      const w = r - l, up = Math.min(1.13, 1 + lift * 0.1 + Math.max(0, 1 - w) * 0.35 - Math.max(0, w - 1) * 0.4);
+      const tf = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${up.toFixed(4)})`;
       thumb.style.transform = lens.style.transform = tf;
       lens.style.opacity = lift.toFixed(3);
       thumb.style.opacity = (1 - lift * 0.75).toFixed(3);
@@ -118,8 +125,15 @@
     cs.removeAttribute('aria-label');
     csp.scrollTop = 0;
     caseOpen = i;
+    $('csamb').src = cards[i].querySelector('.cimg').getAttribute('src');
+    csp.style.setProperty('--acc', cases[i].style.getPropertyValue('--acc'));
     resetStory(cases[i]);
+    requestAnimationFrame(fitPanel);
   }
+  const moreBelow = () => csp.classList.toggle('below', csp.scrollHeight - csp.clientHeight - csp.scrollTop > 12);
+  const fitPanel = () => { csp.style.setProperty('--ph', csp.clientHeight + 'px'); moreBelow(); };
+  csp.addEventListener('scroll', moreBelow, { passive: true });
+  if ('ResizeObserver' in window) { const fit = new ResizeObserver(fitPanel); fit.observe(csp); fit.observe($('csc')); }
   function openCase(i, opts = {}) {
     if (i < 0 || i >= N) return;
     clearTimeout(caseTimer);
@@ -789,9 +803,29 @@
   let hzOn = false, step = 0, lap = 0, edge = 0, hand = 0, rowAt = 0, hzRaf = 0, hzT = 0, pull = null, pulled = false, sizeKey = '';
   const mod = (a, n) => ((a % n) + n) % n;
   const rowGoal = () => Math.max(0, Math.min(lap, scrollY - hl.offsetTop)) + hand;
+  /* The cards overlap like a hand of cards. At the left margin a card slows, shrinks and darkens while the next slides over it.
+     Speed works on them as weight: moving presses the row together and tips it, stopping lets it spring back past rest.
+     Each card has its own spring, a little softer the further right it lies, so the push runs through the row as a wave. */
+  const press = lis.map(() => ({ u: 0, v: 0 }));
+  let speed = 0;
   const placeRow = () => lis.forEach((li, i) => {
-    li.style.transform = 'translate3d(' + (mod(i * step - rowAt + edge, lap) - edge).toFixed(2) + 'px,0,0)';
+    const p = (mod(i * step - rowAt + edge, lap) - edge) / step, u = press[i].u;
+    const x = p < 0 ? p * step * 0.5 : p * step * (1 - 0.17 * u);
+    const sink = Math.min(1, Math.max(0, -p)), k = (1 - 0.08 * sink) * (1 - 0.035 * Math.abs(u));
+    li.style.transform = `perspective(1600px) translate3d(${x.toFixed(2)}px,0,0) rotateY(${(-7 * u).toFixed(2)}deg) scale(${k.toFixed(4)})`;
+    li.style.zIndex = Math.round((p + 3) * 100);
+    li.firstElementChild.style.setProperty('--dim', (0.5 * sink).toFixed(3));
   });
+  const springRow = dt => {
+    const want = Math.max(-1, Math.min(1, speed / 2.4));
+    let busy = false;
+    press.forEach((s, i) => {
+      const p = Math.max(0, mod(i * step - rowAt + edge, lap) - edge) / step, K = 190 - 26 * p, C = 0.62 * Math.sqrt(K);
+      for (let t = dt / 1000; t > 0; t -= 0.004) { const h = Math.min(0.004, t); s.v += (K * (want - s.u) - C * s.v) * h; s.u += s.v * h; }
+      if (Math.abs(want) < 0.004 && Math.abs(s.u) < 0.002 && Math.abs(s.v) < 0.01) s.u = s.v = 0; else busy = true;
+    });
+    return busy;
+  };
   function hzMeasure() {
     const on = !reduce;
     if (on !== hzOn) { hzOn = on; R.classList.toggle('hz', on); sizeKey = ''; }
@@ -799,9 +833,10 @@
     const key = innerWidth + 'x' + stage.offsetHeight;
     if (key === sizeKey) return;
     sizeKey = key;
-    step = lis[0].offsetWidth + (smallMQ.matches ? 14 : 20);
+    step = Math.round(lis[0].offsetWidth * 0.82);
     lap = step * lis.length;
-    edge = step + parseFloat(getComputedStyle(stage).paddingLeft);
+    edge = step * 2;                                              // two places back a card is fully covered, so it can go round
+    stage.style.setProperty('--vis', step + 'px');
     hl.style.height = stage.offsetHeight + lap + 'px';
     rowAt = rowGoal();
     placeRow();
@@ -810,10 +845,13 @@
     hzRaf = 0;
     if (!hzOn) return;
     const dt = Math.min(50, t - hzT || 16); hzT = t;
-    const goal = rowGoal(), gap = goal - rowAt;
+    const goal = rowGoal(), gap = goal - rowAt, was = rowAt;
     rowAt = pull && pulled ? goal : Math.abs(gap) < 0.2 ? goal : rowAt + gap * (1 - Math.exp(-dt / 75));
+    speed += ((dt ? (rowAt - was) / dt : 0) - speed) * Math.min(1, dt / 60);
+    if (rowAt === goal && Math.abs(speed) < 0.01) speed = 0;
+    const busy = springRow(dt);
     placeRow();
-    if (rowAt !== goal) hzRaf = requestAnimationFrame(hzFrame);
+    if (rowAt !== goal || busy || speed) hzRaf = requestAnimationFrame(hzFrame);
   }
   const runRow = () => { if (!hzRaf) { hzT = performance.now(); hzRaf = requestAnimationFrame(hzFrame); } };
   addEventListener('scroll', runRow, { passive: true });
@@ -862,7 +900,7 @@
   const holdPage = y => scrollTo({ top: Math.max(hl.offsetTop, Math.min(hl.offsetTop + lap, y)), behavior: 'instant' });
   const turnTo = i => {
     const x = mod(i * step - rowGoal() + edge, lap) - edge;
-    if (x < 0 || x + step > innerWidth - edge) { hand += x > lap / 2 ? x - lap : x; runRow(); }
+    if (x < 0 || x + lis[0].offsetWidth > stage.clientWidth) { hand += x > lap / 2 ? x - lap : x; runRow(); }
   };
   stage.addEventListener('keydown', e => {
     if (!hzOn || e.key !== 'Tab') return;
