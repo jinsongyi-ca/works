@@ -1,22 +1,21 @@
 # Sonny Jin
 
 **SONNY JIN** · Songyi · 金松毅
-Marketing, brand & business strategist. *When the answer isn't there yet, I go find it.*
+Marketing strategy, brand and consumer insights.
 
 This is the personal brand book behind Sonny's website, résumé, LinkedIn and decks. One rule sits above the others: **the results are the hero, the brand is the frame.** The site is a career told as proof: every screen shows a problem that had no answer yet, and what Sonny did about it.
 
 ## Positioning
 
-> When the answer isn't there yet,
-> **I go find it.**
+> I turn market data into strategies and proposals that win.
 
-Always set on two lines, broken exactly there. The first line is quiet (`ink-muted`), the second is the landing: bold, in solid `champagne`. Use it once per surface, never paraphrased.
+The opening line on the site and the share image, in `ink`, weight 600. The older line, *When the answer isn't there yet, I go find it.*, closes the Contact section as a quiet echo in `gold-small`.
 
 It is backed by four abilities, which the site proves story by story:
 
-**PROBLEM SOLVING | ANALYSIS | STRATEGY | EXECUTION**
+**Problem solving | Analysis | Strategy | Execution**
 
-Set in capitals, separated by thin vertical rules, never boxed or numbered.
+Set in sentence case, separated by thin vertical rules, never boxed or numbered.
 
 ## The idea: 金 · 松 · 毅 · 印
 
@@ -31,9 +30,9 @@ The identity is built from the name itself.
 
 ## Name
 
-- Wordmark and site header: **SONNY JIN**, in capitals with wide tracking.
-- Opening screen: **SONNY JIN** large, in solid `champagne`. It does not react to the cursor. The given name sits diagonally off the top right corner of SONNY as **(Song-yi)**: about one eighth of the name's size, in parentheses, hyphenated, title case, in `champagne-deep`.
-- **金松毅 is an inscription, not a caption.** Set vertically (top to bottom) in LXGW WenKai to the right of the English name, its first and last characters aligned with the top and the baseline of SONNY JIN. No seal under it. It never sits under the name as a horizontal line.
+- Site header: **Sonny Jin** beside the seal, weight 600, normal spacing.
+- Opening screen: **SONNY JIN** large, in `gold-text`, weight 600, tracked tight (-0.045em). It does not react to the cursor. The given name sits above the end of SONNY as **(Song-yi)** in `ink-muted`, and turns `gold-small` when the pointer is over the name.
+- **金松毅 is an inscription, not a caption.** Set vertically in the Chinese sans serif, weight 500, in `ink`, to the right of the English name, from the top to the baseline of SONNY JIN. It never sits under the name as a horizontal line.
 - Never "Songyi Jin" alone in a headline. Never reverse the order.
 
 ## Chinese, sparingly
@@ -60,82 +59,66 @@ Rules:
 
 ## Colour
 
-Three layers, each with a clear job.
+The gold stays. The ground is pure white, with no warm tint anywhere.
 
-**1. The frame (Sonny's own colours).** Opening screen, transitions, full timeline, close.
-- `paper` `#FAFAF8`, a clean near-white. Never the old cream.
-- `ink` `#0B0C0E` for text and big numerals; `ink-muted` `#5E6268` for the quiet line, labels and captions.
-- `champagne` `#C3A986` is the seal fill and Sonny's signature colour. As text on paper it is allowed only at display size and only twice: the name SONNY JIN and *I go find it*. Never for body text, labels or captions (contrast is too low). `champagne-deep` `#A88B5F` edges the seal, sets (Song-yi) and draws the cursor.
-- `line` `#E4E3DE` for hairlines.
-- `gold-metal`: a static metallic gold gradient (`#8C6F42` → `#D9C39A` → `#A88B5F` → `#CDB386` → `#8C6F42`). Used only for the hidden 金 where the cursor reveals it. No sparkles, no moving glint.
-
-**2. Highlight takeover (the employer's colours).** When a highlight is on screen, the whole screen takes the brand colour of the company Sonny worked for: Maple Diversity in Maple's colours, Live Nation in Live Nation's, and so on. Text on a takeover is white or near-black, whichever passes 4.5:1. The employer palette list is kept in `Takeovers` below.
-
-**3. Evidence (the client's colours).** Inside "See the evidence", each piece of work takes the colour of the client it was made for: the IKEA item in IKEA blue and yellow, the Tissot item in Tissot's. A client's colours never take over an employer's highlight.
-
-### Takeovers
-
-| Highlight | Colour | Status |
+| Token | Value | Role |
 | --- | --- | --- |
-| Highlight | Field | Accent and text | Source |
-| --- | --- | --- | --- |
-| NEO SOUL | black `#0A0A0A` | white text, accent gold `#D4AF37` | set by Sonny (no official palette) |
-| Maple Diversity | black `#09090B` | white text, accent orange `#FF6B2C` | maplediversity.ca |
-| Live Nation | red `#E21836` | white text, accent black `#000000` | livenation.com |
-| SparkLease | white `#FAFAFA` | ink `#1F1F1F` text, accent amber `#FABB00` as chips and marker | sparklease.com |
-| Aramark | slate `#2F3A41` | white text, accent red `#E7212E` (chips carry white text) | aramark.com |
-| CAOTAI Music | black `#000000` | white text, accent `champagne` `#C3A986` | CAOTAI is black and white only, so the accent is Sonny's own |
+| `paper` | `#FFFFFF` | Every page ground. Never cream, never off-white with yellow in it. |
+| `paper-raised` | `#F5F5F7` | Neutral light grey for captions, hover and the close button. |
+| `ink` | `#0B0C0E` | Headings, body text, numbers, solid buttons. |
+| `ink-muted` | `#5E6268` | Labels, captions, secondary text (6.2:1 on white). |
+| `line` | `#E3E3E6` | Hairlines. |
+| `glyph-ghost` | `#F5F5F7` | The background 金 at rest. |
+| `champagne` | `#C3A986` | The seal, drawings, case numbers, one chapter band. Not for text to read. |
+| `champagne-deep` | `#A88B5F` | The seal's edge and the cursor. |
+| `gold-text` | `#9A7B4C` | Gold at large sizes only: the name, the active step number. |
+| `gold-small` | `#7D6236` | Gold for small links and labels. |
 
-**Naming a subsidiary.** The rail uses the name people recognise (Aramark). The role line and the timeline use the legal employer, so it matches the résumé and any background check: "Complete Purchasing Services, an Aramark company" on the highlight, "Complete Purchasing Services (Aramark)" on the timeline. Never a dash between the two names.
+`gold-metal` is a still gradient (`#8C6F42`, `#B39566`, `#D9C39A`, `#A88B5F`, `#CDB386`, `#8C6F42`) used only for the large 金.
 
-Order: NEO SOUL, Maple Diversity, Live Nation, SparkLease, Aramark, CAOTAI Music. Live Nation (red field) and Aramark (slate field with red accent) are kept apart in the order.
-
-**The accent rule (one treatment for every highlight).** The accent is always a fill, never a text colour:
-- Beat labels (THE GAP, THE MOVE, THE RESULT) sit on a small accent chip, with dark or white text, whichever reads.
-- The headline number has an accent marker band across its lower third; the part of the number over the band switches to the chip text colour.
-- Lit ability tags take an accent underline.
-Body text never takes the accent. Backgrounds crossfade over 600ms.
-
-The NEO SOUL gold is brighter and yellower than Sonny's `champagne`, so the employer never reads as Sonny's own frame.
-
-Dark theme (`Night`) keeps the same roles on carbon `#0B0C0E`: warm-white text, champagne allowed as text there (8.7:1).
+**Company colours** appear in one place: the short marker beside The gap, The move and The result in a company panel. **Client colours** appear only on the label chips inside the work viewer. Neither is ever a text colour.
 
 ## Type
 
-| Family | Face | Role |
+| Family | On Apple devices | Everywhere else |
 | --- | --- | --- |
-| `serif` | Caladea | All English. The free, metric-compatible twin of Cambria. |
-| `cn` | LXGW WenKai 霞鹜文楷 | The vertical 金松毅 inscription and any Chinese in the work. |
+| `sans` | San Francisco, the device's own font | Inter (self-hosted, SIL OFL) |
+| `cn` | PingFang SC, the device's own font | Noto Sans SC subset (self-hosted, SIL OFL) |
 
-**Capitals, and only where they help.** Use capitals with wide tracking (`label`) for: the name (SONNY JIN), navigation, the four abilities, beat labels (THE GAP, THE MOVE, THE RESULT), buttons and small labels.
-Keep normal case for: the positioning line, hooks and body text, **and brand names**, which keep their own spelling (IKEA, Tissot, Live Nation, Mercedes‑Benz) because their case is part of how people recognise them. This includes employer names on the highlight rail: NEO SOUL, Maple Diversity, Live Nation, SparkLease (one word, S and L capital), Aramark, CAOTAI Music.
+Apple's licence does not allow its font files to be used in website content, so the site only asks the device for the font it already has. Do not upload SF or PingFang files, and do not use them in exported images: use Inter and Noto Sans SC there.
 
-Typeface may still change; the rules above are what matter.
+- Headings and numbers: weight 600, tracked tighter as they grow (-0.02em at 26px, -0.045em on the name).
+- Labels and buttons: weight 500, 14px, **sentence case**. No tracked capitals. Never under 13px.
+- Body: weight 400, 16 to 18px.
+- Company names keep their own spelling: NEO SOUL, Maple Diversity, Live Nation, SparkLease, CAOTAI Music.
+- No serif anywhere. The one brush form is the 金 in the seal and the background, which is a drawing, not a typeface.
 
 ## Interaction
 
-The cursor is the brand's light. Three behaviours, all quiet, all off when the visitor asks for reduced motion. Only the background 金 changes colour; the name and the positioning line never react.
+The cursor is the brand's light. Three behaviours, all quiet, all off when the visitor asks for reduced motion. Only the background 金 changes colour; the positioning line never reacts.
 
 1. **Finding the 金.** The 金 sits large in the background at almost no contrast, pushed to the right so it bleeds off the edge. Around the cursor it turns to `gold-metal`, a still metallic gradient. The visitor literally finds the hidden answer. This is the signature moment.
-2. **Brand names come alive.** On hover, each name in the "worked with · pitched to" line grows slightly and turns its own brand colour.
+2. **Brand names come alive.** On hover, each logo in the "Worked with" row grows slightly and turns its own brand colour.
 3. **The cursor.** A small `champagne-deep` dot replaces the arrow and opens into a ring over anything clickable.
 
 ## Layout
 
 - **Desktop first.** Wide margins (64px), generous air, one idea per screen.
-- **Square corners** everywhere except the seal (3 units on its 200‑unit square).
-- **Hairlines, not boxes.** The four abilities are divided by thin vertical rules; sections by `line` and space.
-- **The work is one click away, and it shows.** Each highlight ends with a work card: three tilted thumbnails of the real work, an accent chip "SEE THE WORK →", and a count line ("14 pieces · Times Square, Posters, Venues"). On hover the thumbnails fan out and the arrow moves. It opens a panel that slides in from the right, so the story stays in view.
+- **Rounded corners.** 20px for cards and panels, 14px for thumbnails, full rounds for buttons. The seal keeps its 3 units on a 200 unit square.
+- **Hairlines, not boxes,** between rows and sections.
+- **Frosted bar.** Once the page scrolls, the top bar turns to translucent white with a blur.
+- **The work is one click away.** "See the work" sits beside the company name at the top of each panel.
+- **Everything answers a press.** Buttons and cards shrink slightly under the finger; links dim. In the work viewer, a row follows the hand one to one.
 
 ## Logo
 
 The mark is a seal carrying one character, **金**, from the calligraphy of **Yan Zhenqing (颜真卿, 709–785, Tang dynasty)**. The 捺 of the roof was redrawn to swell evenly; the edges keep the texture of the stone rubbing. The source is in the public domain.
 
 - **Seal** (`logos/sj-seal.svg`): champagne square with a fine `champagne-deep` edge, 金 in near-black `#14161A` (8.7:1), filling about 90% of the face. Favicon, avatar, inscription, sign‑off. Minimum 16px.
-- **Wordmark** (`logos/sj-wordmark.svg`): seal + SONNY JIN in tracked capitals, outlined. Site header, résumé, decks.
+- **Wordmark** (`logos/sj-wordmark.svg`): seal + SONNY JIN in the earlier serif, outlined. Not used on the site any more; to be redrawn in the sans serif before it is used again.
 - **Glyph** (`logos/sj-jin-glyph.svg`): the 金 alone in champagne, for the hidden background and large graphic use.
 - Do not put the seal on a champagne fill, recolour it, rotate it, or set white 金 on champagne (unreadable).
 
 ## Iconography
 
-No icon set. Words in `label` capitals instead ("SEE THE WORK →", "READ THE NYT ↗"). The only glyphs are the arrows ↗ and →.
+No icon set. Words in `label` instead ("See the work →", "Read ↗"). The only glyphs are the arrows ↗ and →.

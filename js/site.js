@@ -99,7 +99,7 @@
 
   /* ---------- top bar: solid once the page has scrolled ---------- */
   function updateBar() {
-    R.style.setProperty('--bar-bg', scrollY < 4 ? 'rgba(250,250,248,0)' : 'rgba(250,250,248,.96)');
+    bar.classList.toggle('solid', scrollY >= 4);
   }
   let ticking = false;
   function update() { ticking = false; updateBar(); updateTrunk(); }
@@ -179,38 +179,38 @@
   }
   /* A row opens folded: its pieces fanned in an overlapping stack so a strip of each shows (a = -1).
      Clicking a piece unfolds the row into Cover Flow with that piece in front. */
-  function layoutRow(row) {
+  function measureRow(row) {
     const st = row.el.querySelector('.cfs'), H = Math.round(st.clientHeight * 0.74), W = st.clientWidth;
-    const w = row.g.entries.map(e => Math.round(Math.min(H * Math.min(Math.max(e.ratio, 0.55), 1.9), W * 0.86)));
-    const a = row.a, isFlat = flat(), folded = a < 0, n = w.length;
-    const x = new Array(n).fill(0);
+    return { st, H, W, w: row.g.entries.map(e => Math.round(Math.min(H * Math.min(Math.max(e.ratio, 0.55), 1.9), W * 0.86))) };
+  }
+  /* where every piece sits when piece a is in front: x offset, depth, turn */
+  function pose(w, a, isFlat) {
+    const n = w.length, x = new Array(n).fill(0);
+    for (let k = a + 1; k < n; k++) x[k] = isFlat ? x[k - 1] + w[k - 1] / 2 + 16 + w[k] / 2 : k === a + 1 ? w[a] / 2 + w[k] * 0.3 : x[k - 1] + w[k] * 0.24;
+    for (let k = a - 1; k >= 0; k--) x[k] = isFlat ? x[k + 1] - w[k + 1] / 2 - 16 - w[k] / 2 : k === a - 1 ? -(w[a] / 2 + w[k] * 0.3) : x[k + 1] - w[k] * 0.24;
+    return x.map((v, k) => (isFlat || k === a ? { x: v, z: 0, r: 0 } : { x: v, z: -160, r: k < a ? 55 : -55 }));
+  }
+  const poseCSS = p => `translateX(${p.x}px) translateZ(${p.z}px) rotateY(${p.r}deg)`;
+  function layoutRow(row) {
+    const { st, H, W, w } = measureRow(row), a = row.a, isFlat = flat(), folded = a < 0, n = w.length;
+    let poses;
     if (folded) {
       // fan: each piece shows about 30% (3D) or 45% (flat) of itself; the whole stack is centred and never wider than the row
-      const share = isFlat ? 0.45 : 0.3;
+      const x = new Array(n).fill(0), share = isFlat ? 0.45 : 0.3;
       for (let k = 1; k < n; k++) x[k] = x[k - 1] + Math.max(w[k - 1], w[k]) * share;
       const span = x[n - 1] - x[0] + w[n - 1] / 2 + w[0] / 2, room = W * 0.9;
       const squeeze = span > room ? (room - w[0] / 2 - w[n - 1] / 2) / Math.max(1, x[n - 1]) : 1;
       for (let k = 0; k < n; k++) x[k] *= Math.min(1, squeeze);
       const mid = (x[0] - w[0] / 2 + x[n - 1] + w[n - 1] / 2) / 2;
-      for (let k = 0; k < n; k++) x[k] -= mid;
-    } else if (isFlat) {
-      for (let k = a + 1; k < n; k++) x[k] = x[k - 1] + w[k - 1] / 2 + 16 + w[k] / 2;
-      for (let k = a - 1; k >= 0; k--) x[k] = x[k + 1] - w[k + 1] / 2 - 16 - w[k] / 2;
-    } else {
-      for (let k = a + 1; k < n; k++) x[k] = k === a + 1 ? w[a] / 2 + w[k] * 0.3 : x[k - 1] + w[k] * 0.24;
-      for (let k = a - 1; k >= 0; k--) x[k] = k === a - 1 ? -(w[a] / 2 + w[k] * 0.3) : x[k + 1] - w[k] * 0.24;
-    }
+      poses = x.map(v => ({ x: v - mid, z: isFlat ? 0 : -80, r: isFlat ? 0 : -28 }));
+    } else poses = pose(w, a, isFlat);
     row.el.classList.toggle('folded', folded);
+    row.track.style.transform = '';
     row.items.forEach((b, k) => {
       const d = k - a, ad = Math.abs(d);
       b.style.width = w[k] + 'px'; b.style.height = H + 'px'; b.style.marginLeft = -w[k] / 2 + 'px';
-      if (folded) {
-        b.style.transform = isFlat ? `translateX(${x[k]}px)` : `translateX(${x[k]}px) translateZ(-80px) rotateY(-28deg)`;
-        b.style.zIndex = k + 1;
-      } else {
-        b.style.transform = isFlat || d === 0 ? `translateX(${x[k]}px)` : `translateX(${x[k]}px) translateZ(-160px) rotateY(${d < 0 ? 55 : -55}deg)`;
-        b.style.zIndex = 100 - ad;
-      }
+      b.style.transform = poseCSS(poses[k]);
+      b.style.zIndex = folded ? k + 1 : 100 - ad;
       b.classList.toggle('act', !folded && d === 0);
       b.classList.toggle('far', !folded && !isFlat && ad > 7);
       b.tabIndex = (folded ? k === 0 : d === 0) ? 0 : -1;
@@ -317,18 +317,80 @@
     wheelAt = now; wheelAcc += e.deltaX;
     if (Math.abs(wheelAcc) > 70) { curRow = r; rowStep(r, wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
   }, { passive: false });
-  // dragging (mouse or touch) moves a row
-  let dragX = null, dragRow = -1, dragMoved = false;
+  /* dragging (mouse or touch): the front piece stays under the hand one to one, the others turn as it passes them.
+     On release the row settles on the piece the movement was heading for. A row can be caught again while it is still settling. */
+  let drag = null, dragMoved = false;
+  const shiftX = el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+  /* turn a hand offset in px into a position between pieces: 2.4 is 40% of the way from piece 2 to piece 3 */
+  function positionAt(g, off) {
+    const last = g.poses.length - 1;
+    let p = g.a;
+    while (off < 0 && p < last) { const step = -g.poses[p + 1][p].x; if (-off < step) return p - off / step; off += step; p++; }
+    while (off > 0 && p > 0) { const step = g.poses[p - 1][p].x; if (off < step) return p - off / step; off -= step; p--; }
+    return p;
+  }
+  /* what is left of the hand offset once the first or last piece is reached: it gives, but less and less */
+  function overshoot(g, off) {
+    const last = g.poses.length - 1, min = g.poses[last][g.a].x, max = g.poses[0][g.a].x;
+    const over = off < min ? off - min : off > max ? off - max : 0;
+    return Math.sign(over) * 120 * (1 - 1 / (Math.abs(over) / 220 + 1));
+  }
+  function drawDrag() {
+    const g = drag, row = rows[g.r];
+    if (g.a < 0) { row.track.style.transform = `translateX(${g.off * 0.6}px)`; return; }
+    const p = positionAt(g, g.off), lo = Math.floor(p), hi = Math.ceil(p), f = p - lo;
+    row.track.style.transform = `translateX(${overshoot(g, g.off)}px)`;
+    row.items.forEach((b, k) => {
+      const m = g.poses[lo][k], n = g.poses[hi][k];
+      b.style.transform = poseCSS({ x: m.x + (n.x - m.x) * f, z: m.z + (n.z - m.z) * f, r: m.r + (n.r - m.r) * f });
+      b.style.zIndex = 100 - Math.round(Math.abs(k - p) * 2);
+      b.classList.toggle('act', k === Math.round(p));
+      b.classList.toggle('far', !g.flat && Math.abs(k - p) > 7);
+    });
+  }
   cfb.addEventListener('pointerdown', e => {
-    const rowEl = e.target.closest('.cfr');
-    dragRow = rows.findIndex(x => x.el === rowEl); dragX = e.clientX; dragMoved = false;
+    dragMoved = false;
+    if (e.button || !e.isPrimary || zoomOpen) return;
+    const r = rows.findIndex(x => x.el === e.target.closest('.cfr'));
+    if (r < 0) return;
+    drag = { r, id: e.pointerId, x0: e.clientX, y0: e.clientY, off: 0, hit: rows[r].items.indexOf(e.target.closest('.cfi')), track: [[e.timeStamp, e.clientX]] };
   });
   addEventListener('pointermove', e => {
-    if (dragX === null || dragRow < 0 || !panelOpen) return;
-    const dx = e.clientX - dragX;
-    if (Math.abs(dx) > 60) { dragMoved = true; curRow = dragRow; rowStep(dragRow, dx < 0 ? 1 : -1); dragX = e.clientX; }
+    if (!drag || e.pointerId !== drag.id || !panelOpen) return;
+    const row = rows[drag.r];
+    if (!dragMoved) {
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
+      dragMoved = true; curRow = drag.r; markRow();
+      drag.a = row.a; drag.flat = flat();
+      if (row.a >= 0) {
+        const { w } = measureRow(row);
+        drag.poses = w.map((_, k) => pose(w, k, drag.flat));
+        drag.from = shiftX(row.items[row.a]);     // caught mid-way: carry on from where it is now
+      } else drag.from = 0;
+      drag.x0 = e.clientX;
+      row.el.classList.add('held');
+    }
+    drag.off = drag.from + e.clientX - drag.x0;
+    drag.track.push([e.timeStamp, e.clientX]);
+    if (drag.track.length > 6) drag.track.shift();
+    drawDrag();
   });
-  addEventListener('pointerup', () => { dragX = null; setTimeout(() => { dragMoved = false; }, 0); });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const g = drag, row = rows[g.r];
+    drag = null;
+    if (!dragMoved || !row) return;
+    const [t0, x0] = g.track[0], [t1, x1] = g.track[g.track.length - 1];
+    const v = e.timeStamp - t1 > 80 || t1 === t0 ? 0 : (x1 - x0) / (t1 - t0);     // px per ms; a pause before letting go means no throw
+    row.el.classList.remove('held');
+    void row.track.offsetWidth;                                                      // so the settle starts from the hand, not from the old place
+    if (g.a < 0) { if (Math.abs(g.off) > 24) row.a = Math.max(0, g.hit); layoutRow(row); }
+    else setActive(g.r, Math.round(positionAt(g, g.off + v * 180)));
+    setTimeout(() => { dragMoved = false; }, 0);
+  }
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
   cfb.addEventListener('scroll', () => {
     const mid = cfb.getBoundingClientRect().top + cfb.clientHeight / 2;
     let best = 0, bd = 1e9;
@@ -495,7 +557,7 @@
     const kChips = [...kf.querySelectorAll('.kfchip')], kMore = $('kfmore');
     const kd = $('kfd'), kp = $('kfp'), kStep = $('kfstep'), kUp = $('kfup'), kHint = $('kfhint');
     let kFilter = 'all', kAll = false, kOpen = -1, kAt = 1, kPushed = false, kReturn = null, kRaf = 0;
-    /* before "See all": the featured cards on wider screens, only the 3 marked .kftop on phones */
+    /* before "See all": the featured cards on wider screens, only the 4 marked .kftop on phones */
     const narrowMQ = matchMedia('(max-width: 767px)');
     const shown = li => (kFilter === 'all' ? (kAll || (narrowMQ.matches ? li.classList.contains('kftop') : !li.classList.contains('kfx'))) : li.dataset.g === kFilter);
     function applyFilter(animate) {
@@ -685,12 +747,13 @@
 
   /* ---------- depth further down: small offsets as each block passes the middle of the screen ----------
      Negative = the piece moves a little slower than the page (farther away). Pixel offsets for whole blocks;
+     "up" caps the upward move so the Contact 金 is never cut by the top of its section;
      percentage offsets for photos and drawings, which sit oversized inside their frames. Wider screens only; off under reduced motion. */
   const drift = [
-    ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)>span:not(.rw)')].map(el => ({ el, f: -0.06 })),
+    ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)')].map(el => ({ el, f: -0.06 })),
     ...[...D.querySelectorAll('.kfn')].map(el => ({ el, f: -0.05 })),
     ...[...D.querySelectorAll('.kfcv')].map(el => ({ el, f: -0.025 })),
-    ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2 })),
+    ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2, up: 0.03 })),
     ...[...D.querySelectorAll('.cd .cimg, .kfcv img')].map(el => ({ el, pct: el.matches('.cimg') ? 8 : 6, ref: el.parentElement }))
   ];
   drift.forEach(d => { d.t = 0; });
@@ -711,7 +774,7 @@
       const off = reads[i];
       if (off === null) return;
       if (d.pct) d.el.style.translate = '0 ' + (Math.max(-1, Math.min(1, off / vh)) * d.pct).toFixed(2) + '%';
-      else { d.t = off * d.f; d.el.style.translate = '0 ' + d.t.toFixed(2) + 'px'; }
+      else { d.t = d.up ? Math.max(-d.up * vh, off * d.f) : off * d.f; d.el.style.translate = '0 ' + d.t.toFixed(2) + 'px'; }
     });
   }
   const startDrift = () => { if (!drRaf) drRaf = requestAnimationFrame(driftFrame); };

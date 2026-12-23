@@ -2,6 +2,20 @@
 
 Build spec for Sonny Jin's résumé website. Everything here has been decided with Sonny; do not redesign. Where this file and a prototype disagree, this file wins. Where this file is silent, follow the prototypes, then `brand/BRAND.md`.
 
+## 2026-12 Brand refresh (overrides everything below where they differ)
+
+Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in one step. `brand/BRAND.md` holds the full rules.
+
+- **Type.** No serif. The device's own font on Apple (San Francisco, PingFang SC); self-hosted Inter and a Noto Sans SC subset elsewhere. 金松毅 is sans serif too. If new Chinese characters are added to the page, rebuild `fonts/NotoSansSC-sub.woff2` to include them.
+- **Colour.** The gold is unchanged. Every ground is pure white; greys are neutral; the fourth chapter band is `#F0F0F3`, the third `#26272B`.
+- **Labels.** Sentence case, 14px, never under 13px. No tracked capitals.
+- **Opening.** All text is in within half a second. The brush 金 keeps its own pace. (Song-yi) reads clearly at rest.
+- **Company cards.** The hook and "Open" always show. 20px corners, no colour strip. "See the work" sits beside the company name in the panel.
+- **Case files.** Phones show 4 rows, 01 to 04, before "See all". On wide screens the drawing always fits above the bottom bar.
+- **Timeline.** Newest first: Next, then SparkLease back to Pacific, then Toolkit. The bridge ends "Here’s the whole road, newest first."
+- **Touch.** Everything pressable reacts at once. In the work viewer a row follows the hand one to one, can be caught while it settles, and gives a little at either end.
+- **Contact.** The 金 is whole on desktop and has its own space under the text on phones.
+
 ## 2026-12 Résumé alignment (overrides everything below where they differ)
 
 Matched to the Dec 2026 résumé, agreed with Sonny on 2026-12-04.
