@@ -59,17 +59,23 @@ Rules:
 
 ## Colour
 
-The gold stays. The ground is pure white, with no warm tint anywhere.
+The gold stays. The site has two grounds and no warm or blue tint in either:
+
+- **Black** for the two rooms at either end: the opening and Contact. This is where the gold lives. The share image is black too.
+- **White** for everything in between, where people read: companies, case files, the timeline.
+
+Greys are pure neutral, so nothing looks cold beside the gold.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `paper` | `#FFFFFF` | Every page ground. Never cream, never off-white with yellow in it. |
-| `paper-raised` | `#F5F5F7` | Neutral light grey for captions, hover and the close button. |
+| `paper` | `#FFFFFF` | Reading sections. Never cream, never off-white with yellow in it. |
+| `night` | `#0B0B0C` | The opening, Contact, the share image. On it: text `#F5F5F5`, quiet text `#A3A3A3`, lines `#2C2C2C`, resting 金 `#171717`, and all gold text in `champagne` (8.7:1). |
+| `paper-raised` | `#F5F5F5` | Neutral light grey for captions, hover and the close button. |
 | `ink` | `#0B0C0E` | Headings, body text, numbers, solid buttons. |
-| `ink-muted` | `#5E6268` | Labels, captions, secondary text (6.2:1 on white). |
-| `line` | `#E3E3E6` | Hairlines. |
-| `glyph-ghost` | `#F5F5F7` | The background 金 at rest. |
-| `champagne` | `#C3A986` | The seal, drawings, case numbers, one chapter band. Not for text to read. |
+| `ink-muted` | `#626262` | Labels, captions, secondary text (6.1:1 on white). |
+| `line` | `#E5E5E5` | Hairlines. |
+| `glyph-ghost` | `#F5F5F5` | The background 金 at rest. |
+| `champagne` | `#C3A986` | The seal, drawings, case numbers, one chapter band. Text only on black. |
 | `champagne-deep` | `#A88B5F` | The seal's edge and the cursor. |
 | `gold-text` | `#9A7B4C` | Gold at large sizes only: the name, the active step number. |
 | `gold-small` | `#7D6236` | Gold for small links and labels. |
@@ -98,7 +104,7 @@ Apple's licence does not allow its font files to be used in website content, so 
 The cursor is the brand's light. Three behaviours, all quiet, all off when the visitor asks for reduced motion. Only the background 金 changes colour; the positioning line never reacts.
 
 1. **Finding the 金.** The 金 sits large in the background at almost no contrast, pushed to the right so it bleeds off the edge. Around the cursor it turns to `gold-metal`, a still metallic gradient. The visitor literally finds the hidden answer. This is the signature moment.
-2. **Brand names come alive.** On hover, each logo in the "Worked with" row grows slightly and turns its own brand colour.
+2. **Brand names come alive.** On hover, each logo in the "Worked with" row grows slightly and lights up from grey to white.
 3. **The cursor.** A small `champagne-deep` dot replaces the arrow and opens into a ring over anything clickable.
 
 ## Layout
@@ -106,7 +112,7 @@ The cursor is the brand's light. Three behaviours, all quiet, all off when the v
 - **Desktop first.** Wide margins (64px), generous air, one idea per screen.
 - **Rounded corners.** 20px for cards and panels, 14px for thumbnails, full rounds for buttons. The seal keeps its 3 units on a 200 unit square.
 - **Hairlines, not boxes,** between rows and sections.
-- **Frosted bar.** Once the page scrolls, the top bar turns to translucent white with a blur.
+- **Frosted bar.** Once the page scrolls, the top bar is translucent with a blur: black over the opening and Contact, white between them.
 - **The work is one click away.** "See the work" sits beside the company name at the top of each panel.
 - **Everything answers a press.** Buttons and cards shrink slightly under the finger; links dim. In the work viewer, a row follows the hand one to one.
 

@@ -98,8 +98,12 @@
   }
 
   /* ---------- top bar: solid once the page has scrolled ---------- */
+  const opening = $('top'), contact = $('contact');
   function updateBar() {
     bar.classList.toggle('solid', scrollY >= 4);
+    /* the bar takes the ground it is over: dark on the opening and Contact, white between them */
+    const line = bar.offsetHeight / 2;
+    bar.classList.toggle('dark', opening.getBoundingClientRect().bottom > line || contact.getBoundingClientRect().top < line);
   }
   let ticking = false;
   function update() { ticking = false; updateBar(); updateTrunk(); }

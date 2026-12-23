@@ -7,7 +7,7 @@ Build spec for Sonny Jin's résumé website. Everything here has been decided wi
 Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in one step. `brand/BRAND.md` holds the full rules.
 
 - **Type.** No serif. The device's own font on Apple (San Francisco, PingFang SC); self-hosted Inter and a Noto Sans SC subset elsewhere. 金松毅 is sans serif too. If new Chinese characters are added to the page, rebuild `fonts/NotoSansSC-sub.woff2` to include them.
-- **Colour.** The gold is unchanged. Every ground is pure white; greys are neutral; the fourth chapter band is `#F0F0F3`, the third `#26272B`.
+- **Colour.** The gold is unchanged. The opening and Contact are black `#0B0B0C`; everything between them is white; greys are pure neutral. The fourth chapter band is `#F0F0F0`, the third `#262626`. The top bar follows the ground it is over (`.bar.dark`). Logos in "Worked with" are light grey and turn white on hover; a logo on its own plate (IKEA) carries `.box` so it is not inverted.
 - **Labels.** Sentence case, 14px, never under 13px. No tracked capitals.
 - **Opening.** All text is in within half a second. The brush 金 keeps its own pace. (Song-yi) reads clearly at rest.
 - **Company cards.** The hook and "Open" always show. 20px corners, no colour strip. "See the work" sits beside the company name in the panel.
