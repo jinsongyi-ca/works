@@ -485,32 +485,28 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .wd+.mi{margin-top:10px}
 .jobs{grid-column:3;grid-row:1;display:grid;gap:52px;padding-top:7px}
 .node{scroll-margin-top:120px}
-.more.mo{display:none}
 /* employer and school logos: grey until the growing trunk reaches them */
 .tlogo{display:block;margin-bottom:16px;line-height:0}
-.tlogo img{display:block;height:var(--lh);width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
+.tlogo img{display:block;height:var(--lh);width:auto;max-width:200px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
 .tlogo.on img{filter:none}
-.yrs{display:block;margin-top:4px;font:500 14px/20px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:1023px){.tl{--l:minmax(0,220px);--ax:112px;--tx:calc(220px + var(--ax)/2)}.yy{font-size:25px}}
-.org{margin:0;font:600 26px/1.2 var(--sans);letter-spacing:-.02em}
-.rl{display:block;margin-top:8px;color:var(--muted)}
+.org{margin:0;font:600 25px/1.2 var(--sans);letter-spacing:-.02em}
+.rl{margin:6px 0 0;font:500 14px/20px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.rl span+span::before{content:"·";margin:0 .5em}
 .sm{display:block;margin-top:10px;font-size:17px;line-height:1.5;max-width:60ch;color:var(--ink)}
-.more{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;margin-top:2px;padding:12px 0;color:var(--muted);font:500 14px/20px var(--sans);letter-spacing:-.005em}
-.more:hover{color:var(--ink)}
-.more:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.more .ar{display:inline-block;transition:transform .4s var(--ease)}
-.node.open .more .ar{transform:rotate(180deg)}
-.no-js .more{display:none}
+/* the facts of each job, indented and smaller than the line above them. Phones fold them behind the card */
+.more{display:none}
 .dtw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s var(--ease)}
-.js .node:not(.open) .dtw{grid-template-rows:0fr}
-.dtw>.dt{overflow:hidden;min-height:0}
-.dt{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.dt li:first-child{margin-top:16px}
-.dt li{font-size:17px;line-height:1.45;padding-left:16px;border-left:1px solid var(--line)}
-.kit{margin-top:18px;max-width:60ch;font-size:15px;line-height:1.6;color:var(--muted)}
-.kit b{display:block;font-weight:600;color:var(--ink)}
-.told{display:inline-block;margin-top:12px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:3px}
-.told:hover{color:var(--ink);border-color:var(--ink)}
+.dti{min-height:0}
+.dt{list-style:none;margin:14px 0 0;padding:0 0 0 20px;display:grid;gap:7px;max-width:64ch}
+.dt li,.tour{font-size:15px;line-height:1.5;color:#4A4A4D}
+.dt li{position:relative;padding-left:16px}
+.dt li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--champ)}
+.tourh{margin:18px 0 6px 20px;font:600 13px/20px var(--sans);color:var(--ink)}
+.tour{margin:0 0 0 20px;max-width:680px}
+.tour div{display:grid;grid-template-columns:224px minmax(0,1fr);column-gap:16px;padding:6px 0;border-top:1px solid var(--line)}
+.tour dt{color:var(--ink);font-weight:500}.tour dd{margin:0}
+.told{display:inline-block;margin-top:20px;padding:10px 18px;border-radius:999px;font:500 14px/20px var(--sans);color:var(--ink);text-decoration:none}
 .next{text-decoration:none}
 .next:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 
@@ -661,18 +657,23 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .jobs{grid-column:1/-1;grid-row:3;gap:10px;padding-top:18px}
   .yg .node{position:relative;padding:18px;border-radius:18px;background:#F5F5F7}
   .tlogo{margin-bottom:14px}
-  .tlogo img{height:calc(var(--lh) * .72);mix-blend-mode:multiply}
-  .rl{margin-top:4px;padding-right:32px}
-  .yrs{position:absolute;right:18px;top:18px;margin:0}
+  .tlogo img{height:calc(var(--lh) * .8);mix-blend-mode:multiply}
+  .rl{margin-top:4px;padding-right:32px;font-size:13.5px}
+  .js .node:not(.open) .dtw{grid-template-rows:0fr;visibility:hidden}.dti{overflow:hidden;margin:0 -18px;padding:0 18px}
   .kit{font-size:14px}
   .js .node:not(.open):not(.next-node) .sm{display:none}
   .sm{font-size:16px}
   /* the label stays for screen readers; the arrow in the corner is enough on a card that is one button */
-  .yg .told,.js .yg .more{display:block;font-size:0;line-height:0;margin:0;padding:0;border:0}
-  .yg .told .ar,.yg .more .ar{position:absolute;right:18px;bottom:16px;font-size:17px;line-height:20px;color:var(--ink)}
-  .told::after,.more::after{content:"";position:absolute;inset:0;border-radius:18px}
-  .node.open .more::after{inset:auto 0 0 0;height:52px}
-  .dt li{font-size:15px}
+  /* the whole card opens and closes it; the capsule sits above that */
+  .js .more{all:unset;display:block;cursor:pointer}
+  .js .more::after{content:"";position:absolute;inset:0;border-radius:18px}
+  .js .more:focus-visible::after{outline:2px solid var(--ink);outline-offset:2px}
+  .more .ar{position:absolute;right:18px;top:20px;font-size:17px;line-height:20px;color:var(--ink);transition:transform .4s var(--ease)}
+  .node.open .more .ar{transform:rotate(180deg)}
+  .dt{padding-left:4px}.tourh,.tour{margin-left:4px}
+  .dti .told{position:relative;z-index:1;margin:18px 4px 26px}
+  .node.open:has(.told){padding-bottom:0}
+  .tour div{grid-template-columns:1fr}
   .org{font-size:19px}
   /* the 金 gets its own space under the last line, so it never sits behind the links */
   .close{padding:110px var(--m) calc(61vw + 110px);min-height:0}
