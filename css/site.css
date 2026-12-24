@@ -65,9 +65,10 @@ button{font:inherit;color:inherit}
 .brand span{transition:opacity .4s var(--ease),visibility 0s}
 .js .bar.min .brand span,.js .bar.min .nseg{opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility 0s linear .4s}
 .nseg{transition:opacity .4s var(--ease),visibility 0s,background-color .6s var(--ease)}
-.links .segb,.links .res{box-sizing:border-box;min-height:38px;padding:9px 17px;font:500 14px/20px var(--sans)}
-.links .segb{color:var(--bar-mute)}
-.links .segb:hover,.links .segb[aria-current]{color:var(--bar-fg);transition-duration:.2s}
+.links .nseg .segb,.links .res{box-sizing:border-box;min-height:38px;padding:9px 17px;font:500 14px/20px var(--sans)}
+.links .res,.nseg{flex:none}
+.links .nseg .segb{color:var(--bar-mute)}
+.links .nseg .segb:hover,.links .nseg .segb[aria-current]{color:var(--bar-fg);transition-duration:.2s}
 .links .res{color:var(--bar-fg);border-radius:999px;min-height:46px;padding:13px 20px}
 .nseg.off .segt{opacity:0}
 .bar.dark .nseg{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
@@ -654,7 +655,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 /* ---------- narrow screens: single column, no pinning ---------- */
 @media (max-width:1023px){
   :root{--m:32px}
-  .links .segb{padding:9px 13px}
+  .links .nseg .segb{padding:9px 13px}
   .links a{white-space:nowrap}
 }
 @media (max-width:640px){
@@ -665,7 +666,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   /* phones: the seal already goes home and the timeline is one scroll past the cases,
      so HOME and TIMELINE leave the bar and the 4 that stay get room to breathe */
   .links{gap:6px}
-  .links .segb,.links .res{font-size:13px;min-height:38px;padding:9px 10px;white-space:nowrap}
+  .links .nseg .segb,.links .res{font-size:13px;min-height:38px;padding:9px 10px;white-space:nowrap}
   .links .res{min-height:44px;padding:12px 13px}
   .links a[href="#top"],.links a[href="#timeline"]{display:none}
   .hero{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:110px var(--m) 32px}
@@ -724,7 +725,8 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .mail{font-size:24px;word-break:break-all}
 }
 
-@media (max-width:379px){.links .segb{padding:9px 7px}.links .res{padding:12px 10px}}
+@media (max-width:419px){.links .nseg .segb{padding:9px 7px}.links .res{padding:12px 10px}}
+@media (max-width:379px){.links{gap:4px}.links .nseg .segb,.links .res{font-size:12px}.links .nseg .segb{padding:9px 6px}}
 @media (max-width:339px){.links a[href="#highlights"]{display:none}}
 @media (max-width:479px){.brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){
