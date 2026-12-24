@@ -484,6 +484,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .jobs{grid-column:3;grid-row:1;display:grid;gap:52px;padding-top:7px}
 .node{scroll-margin-top:120px}
 .yg-tool{position:relative;background:var(--paper)}
+.more.mo{display:none}
 /* employer and school logos: grey until the growing trunk reaches them */
 .tlogo{display:block;margin-bottom:16px;line-height:0}
 .tlogo img{display:block;height:var(--lh);width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
@@ -647,16 +648,31 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .bridge{padding:72px var(--m) 48px}
   .bridge p{font-size:28px}
   .road{padding-left:0}
+  /* one column: the year and the world share a line, the turning point follows in gold, and the work sits in grey cards.
+     What a job was about stays folded: a card opens its full story, or its details */
   .tl{--tx:3px}
-  .yg{grid-template-columns:minmax(0,1fr);padding:0 0 60px 26px}
-  .yy,.then,.jobs{grid-column:1;grid-row:auto}
-  .yy{justify-self:start;padding:0;font-size:32px}
-  .yy::before{content:"";position:absolute;left:-26px;top:12px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px var(--paper)}
-  .then{justify-self:start;text-align:left;padding-top:10px;max-width:none}
-  .jobs{gap:36px;padding-top:24px}
-  .bd{padding-left:0}
-  .tlogo img{height:calc(var(--lh) * .8)}
-  .org{font-size:23px}
+  .yg{grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:0 0 52px 24px}
+  .then{display:contents}
+  .yy{grid-column:1;grid-row:1;align-self:center;padding:0;font-size:30px}
+  .yy::before{content:"";position:absolute;left:-24px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px var(--paper)}
+  .wd,.mi{text-align:left;text-wrap:balance}
+  .wd{grid-column:2;grid-row:1;align-self:center;font-size:13.5px;line-height:1.35}
+  .mi,.wd+.mi{grid-column:1/-1;grid-row:2;margin-top:14px;font-size:17px}
+  .jobs{grid-column:1/-1;grid-row:3;gap:10px;padding-top:18px}
+  .yg:not(.yg-tool) .node{position:relative;padding:18px;border-radius:18px;background:#F5F5F7}
+  .tlogo{margin-bottom:14px}
+  .tlogo img{height:calc(var(--lh) * .72);mix-blend-mode:multiply}
+  .rl{margin-top:4px;padding-right:32px}
+  .yrs{position:absolute;right:18px;top:18px;margin:0}
+  .js .node:not(.open):not(.next-node) .sm{display:none}
+  .sm{font-size:16px}
+  /* the label stays for screen readers; the arrow in the corner is enough on a card that is one button */
+  .yg .told,.js .yg .more{display:block;font-size:0;line-height:0;margin:0;padding:0;border:0}
+  .yg .told .ar,.yg .more .ar{position:absolute;right:18px;bottom:16px;font-size:17px;line-height:20px;color:var(--ink)}
+  .told::after,.more::after{content:"";position:absolute;inset:0;border-radius:18px}
+  .node.open .more::after{inset:auto 0 0 0;height:52px}
+  .dt li{font-size:15px}
+  .org{font-size:19px}
   /* the 金 gets its own space under the last line, so it never sits behind the links */
   .close{padding:110px var(--m) calc(61vw + 110px);min-height:0}
   .g.found{width:70vw;right:-14vw;top:auto;bottom:84px}
