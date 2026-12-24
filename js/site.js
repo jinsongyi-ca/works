@@ -21,6 +21,93 @@
     if (gc && typeof gc.count === 'function') { try { gc.count({ path, title: title || path, event: true }); } catch (e) { /* ignore */ } }
   };
 
+  /* ---------- the gap, the move, the result ----------
+     One glass capsule slides over three labels; the column under it reads in full, the other two go grey.
+     It runs on a spring, so it can be redirected or caught mid-way, and settles without a bounce. */
+  const stories = new Map();
+  D.querySelectorAll('.seg').forEach(seg => {
+    const btns = [...seg.querySelectorAll('.segb')], beats = [...seg.nextElementSibling.querySelectorAll('.beat')];
+    const thumb = seg.querySelector('.segt'), lens = seg.querySelector('.segl'), last = btns.length - 1;
+    let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = 0;
+    const draw = () => {
+      /* left and right edges in segments; what a hand pulls past either end is taken off the width, so it never leaves the track */
+      const l = Math.max(0, x), w = Math.min(last + 1, x + 1) - l;
+      const tf = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${(1 + lift * 0.04).toFixed(4)})`;
+      thumb.style.transform = lens.style.transform = tf;
+      lens.style.opacity = lift.toFixed(3);
+      thumb.style.opacity = (1 - lift * 0.5).toFixed(3);
+    };
+    const mark = k => {
+      if (k === at) return;
+      at = k;
+      btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+      beats.forEach((b, i) => b.classList.toggle('on', i === k));
+    };
+    const frame = t => {
+      let dt = Math.min(0.05, (t - t0) / 1000 || 0.016); t0 = t;
+      const K = 190, C = 27;                                       // response about 0.45 s, critically damped
+      for (; dt > 0; dt -= 0.004) {
+        const h = Math.min(0.004, dt);
+        if (!held) { v += (K * (to - x) - C * v) * h; x += v * h; }
+        const want = held || Math.abs(to - x) > 0.04 || Math.abs(v) > 0.5 ? 1 : 0;
+        lift += (want - lift) * h * (want ? 14 : 8);
+      }
+      const still = !held && Math.abs(to - x) < 0.001 && Math.abs(v) < 0.01 && lift < 0.01;
+      if (still) { x = to; v = 0; lift = 0; }
+      draw();
+      raf = still ? 0 : requestAnimationFrame(frame);
+    };
+    const run = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); } };
+    const go = k => { to = k; mark(k); if (reduce) { x = to; v = lift = 0; draw(); } else run(); };
+    seg.addEventListener('pointerdown', e => {
+      if (e.button || !e.isPrimary) return;
+      const w = (seg.clientWidth - 8) / btns.length, px = (e.clientX - seg.getBoundingClientRect().left - 4) / w - 0.5;
+      moved = false;
+      grab = { id: e.pointerId, x0: e.clientX, w, on: Math.abs(px - x) < 0.5, from: x, trail: [[e.timeStamp, e.clientX]] };
+      if (grab.on && !reduce) { held = true; v = 0; run(); }
+    });
+    addEventListener('pointermove', e => {
+      if (!grab || e.pointerId !== grab.id || !grab.on) return;
+      const d = e.clientX - grab.x0;
+      if (!moved && Math.abs(d) < 4) return;
+      moved = true;
+      let p = grab.from + d / grab.w;
+      if (p < 0) p = -0.12 * (1 - 1 / (1 - p * 2)); else if (p > last) p = last + 0.12 * (1 - 1 / (1 + (p - last) * 2));
+      x = p;
+      grab.trail.push([e.timeStamp, e.clientX]); if (grab.trail.length > 5) grab.trail.shift();
+      mark(Math.max(0, Math.min(last, Math.round(p))));
+      if (reduce) draw();
+    });
+    const drop = e => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const g = grab; grab = null; held = false;
+      if (moved) {
+        const [ta, xa] = g.trail[0], [tb, xb] = g.trail[g.trail.length - 1];
+        v = tb > ta && e.timeStamp - tb < 80 ? (xb - xa) / (tb - ta) * 1000 / g.w : 0;
+        go(Math.max(0, Math.min(last, Math.round(x + v * 0.12))));
+        setTimeout(() => { moved = false; }, 0);
+      } else run();
+    };
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
+    btns.forEach((b, k) => {
+      b.addEventListener('click', () => { if (!moved) go(k); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, n = k + d;
+        if (d && btns[n]) { e.preventDefault(); btns[n].focus(); go(n); }
+      });
+    });
+    beats.forEach((b, k) => b.addEventListener('click', () => { if (k !== at) go(k); }));
+    stories.set(seg.closest('.case'), () => { to = x = v = lift = 0; mark(0); draw(); });
+  });
+  function resetStory(c) {
+    const f = stories.get(c); if (f) f();
+    const h = c.querySelector('.how'); if (h) { h.classList.remove('open'); h.querySelector('.howb').setAttribute('aria-expanded', 'false'); }
+  }
+  D.querySelectorAll('.howb').forEach(b => b.addEventListener('click', () => {
+    b.setAttribute('aria-expanded', String(b.closest('.how').classList.toggle('open')));
+  }));
+
   /* ---------- the case panel ----------
      Opening pushes #case-<id> onto history so the browser's Back closes it; Esc, ×, and a click on the backdrop close it too.
      Focus moves into the panel, Tab cycles inside it, and returns to the card on close. */
@@ -32,7 +119,15 @@
     cs.removeAttribute('aria-label');
     csp.scrollTop = 0;
     caseOpen = i;
+    $('csamb').src = cards[i].querySelector('.cimg').getAttribute('src');
+    csp.style.setProperty('--acc', cases[i].style.getPropertyValue('--acc'));
+    resetStory(cases[i]);
+    requestAnimationFrame(fitPanel);
   }
+  const moreBelow = () => csp.classList.toggle('below', csp.scrollHeight - csp.clientHeight - csp.scrollTop > 12);
+  const fitPanel = () => { csp.style.setProperty('--ph', csp.clientHeight + 'px'); moreBelow(); };
+  csp.addEventListener('scroll', moreBelow, { passive: true });
+  if ('ResizeObserver' in window) { const fit = new ResizeObserver(fitPanel); fit.observe(csp); fit.observe($('csc')); }
   function openCase(i, opts = {}) {
     if (i < 0 || i >= N) return;
     clearTimeout(caseTimer);
@@ -78,10 +173,11 @@
   D.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openPanel(+b.dataset.i, b)));
 
   /* ---------- timeline ---------- */
-  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo');
+  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo'), years = D.querySelectorAll('.yg');
   function updateTrunk() {
     const edge = innerHeight * 0.75;
     tlogos.forEach(l => l.classList.toggle('on', reduce || l.getBoundingClientRect().top < edge));
+    years.forEach(y => y.classList.toggle('on', reduce || y.getBoundingClientRect().top < edge));
     if (reduce) { trunk.style.transform = 'scaleY(1)'; return; }
     const r = road.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height));
@@ -694,6 +790,171 @@
     if (location.hash) requestAnimationFrame(() => kRoute(location.hash, true));
   }
 
+
+  /* ---------- highlights: the page holds while the row of cards travels sideways ----------
+     Scrolling down moves the row left one to one, from the first card to the last; then the page goes on.
+     There is one position, the page's own scroll: a sideways swipe, a drag and Tab all move that. */
+  const hl = $('highlights'), stage = $('hlstage'), lis = [...hl.querySelectorAll('.card')];
+  let hzOn = false, step = 0, span = 0, wide = 0, room = 0, rowAt = 0, speed = 0, hzRaf = 0, hzT = 0, pull = null, pulled = false, sizeKey = '';
+  const held = y => Math.max(0, Math.min(span, y));
+  const rowGoal = () => held(scrollY - hl.offsetTop);
+  const moveTo = (x, soft) => scrollTo({ top: hl.offsetTop + held(x), behavior: soft ? behavior() : 'instant' });
+  /* The cards overlap: each lies over the one before. At the left margin a card slows, shrinks a little and darkens while the
+     next slides over it. Moving draws the row slightly closer together and stopping lets it breathe out again, with no bounce;
+     cards further right follow a touch later. */
+  const press = lis.map(() => ({ u: 0, v: 0 }));
+  const placeRow = () => lis.forEach((li, i) => {
+    const p = i - rowAt / step, u = press[i].u, sink = Math.min(1, Math.max(0, -p));
+    const x = p < 0 ? p * step * 0.5 : p * step * (1 - 0.06 * u);
+    li.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${((1 - 0.06 * sink) * (1 - 0.012 * Math.abs(u))).toFixed(4)})`;
+    li.firstElementChild.style.setProperty('--dim', (0.45 * sink).toFixed(3));
+  });
+  const springRow = dt => {
+    const want = Math.max(-1, Math.min(1, speed / 2.4));
+    let busy = false;
+    press.forEach((s, i) => {
+      const K = 70 - 7 * Math.max(0, Math.min(4, i - rowAt / step)), C = 2 * Math.sqrt(K);      // critically damped: it never overshoots
+      for (let t = dt / 1000; t > 0; t -= 0.004) { const h = Math.min(0.004, t); s.v += (K * (want - s.u) - C * s.v) * h; s.u += s.v * h; }
+      if (Math.abs(want) < 0.004 && Math.abs(s.u) < 0.002 && Math.abs(s.v) < 0.01) s.u = s.v = 0; else busy = true;
+    });
+    return busy;
+  };
+  function hzMeasure() {
+    const on = !reduce;
+    if (on !== hzOn) { hzOn = on; R.classList.toggle('hz', on); sizeKey = ''; }
+    if (!on) { hl.style.height = ''; lis.forEach(li => { li.style.transform = ''; }); return; }
+    const key = innerWidth + 'x' + stage.offsetHeight;
+    if (key === sizeKey) return;
+    sizeKey = key;
+    wide = lis[0].offsetWidth;
+    step = Math.round(wide * 0.88);
+    room = lis[0].parentElement.clientWidth;
+    span = Math.max(0, step * (lis.length - 1) + wide - room);      // the last card ends on the right margin
+    stage.style.setProperty('--vis', step + 'px');
+    hl.style.height = stage.offsetHeight + span + 'px';
+    rowAt = rowGoal();
+    placeRow();
+  }
+  function hzFrame(t) {
+    hzRaf = 0;
+    if (!hzOn) return;
+    const dt = Math.min(50, t - hzT || 16); hzT = t;
+    const goal = rowGoal(), gap = goal - rowAt, was = rowAt;
+    rowAt = pull && pulled ? goal : Math.abs(gap) < 0.2 ? goal : rowAt + gap * (1 - Math.exp(-dt / 105));
+    speed += ((dt ? (rowAt - was) / dt : 0) - speed) * Math.min(1, dt / 90);
+    if (rowAt === goal && Math.abs(speed) < 0.01) speed = 0;
+    const busy = springRow(dt);
+    placeRow();
+    if (rowAt !== goal || busy || speed) hzRaf = requestAnimationFrame(hzFrame);
+  }
+  const runRow = () => { if (!hzRaf) { hzT = performance.now(); hzRaf = requestAnimationFrame(hzFrame); } };
+  addEventListener('scroll', runRow, { passive: true });
+  addEventListener('resize', () => { hzMeasure(); runRow(); });
+  reduceMQ.addEventListener('change', hzMeasure);
+  stage.addEventListener('wheel', e => {
+    if (!hzOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();                                            // also keeps a sideways swipe from going Back
+    moveTo(rowGoal() + (e.deltaMode ? e.deltaX * 33 : e.deltaX));
+  }, { passive: false });
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  stage.addEventListener('pointerdown', e => {
+    pulled = false;
+    if (!hzOn || e.button || !e.isPrimary || !e.target.closest('.cards')) return;
+    pull = { id: e.pointerId, x0: e.clientX, y0: e.clientY, from: 0, trail: [[e.timeStamp, e.clientX]] };
+  });
+  addEventListener('pointermove', e => {
+    if (!pull || e.pointerId !== pull.id) return;
+    if (!pulled) {
+      const dx = Math.abs(e.clientX - pull.x0);
+      if (dx < 6 || dx < Math.abs(e.clientY - pull.y0)) return;
+      pulled = true; stage.classList.add('held');
+      pull.x0 = e.clientX; pull.from = rowAt;                        // caught while gliding: carry on from here
+    }
+    moveTo(pull.from - (e.clientX - pull.x0));
+    pull.trail.push([e.timeStamp, e.clientX]); if (pull.trail.length > 6) pull.trail.shift();
+  });
+  const letGo = e => {
+    if (!pull || e.pointerId !== pull.id) return;
+    const g = pull; pull = null;
+    stage.classList.remove('held');
+    if (!pulled) return;
+    const [ta, xa] = g.trail[0], [tb, xb] = g.trail[g.trail.length - 1];
+    if (tb > ta && e.timeStamp - tb < 80) moveTo(rowGoal() - (xb - xa) / (tb - ta) * 220);
+    runRow();
+    setTimeout(() => { pulled = false; }, 0);
+  };
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
+  stage.addEventListener('click', e => { if (pulled) { e.preventDefault(); e.stopPropagation(); } }, true);
+  /* Tab: the page stays held and the row turns to the focused card. The browser's own scroll-into-view is undone,
+     because it cannot place an element inside a held section. */
+  const turnTo = (i, from) => moveTo(Math.max(i * step + wide - room, Math.min(i * step, from)));
+  stage.addEventListener('keydown', e => {
+    if (!hzOn || e.key !== 'Tab') return;
+    const i = lis.indexOf(e.target.closest('.card')), n = i + (e.shiftKey ? -1 : 1);
+    if (i < 0 || !lis[n]) return;
+    e.preventDefault();
+    cards[n].focus({ preventScroll: true });
+    turnTo(n, rowGoal());
+  });
+  stage.addEventListener('focusin', e => {
+    const i = lis.indexOf(e.target.closest('.card'));
+    if (!hzOn || i < 0 || !R.classList.contains('kbd') || stage.contains(e.relatedTarget)) return;
+    const from = rowGoal();
+    requestAnimationFrame(() => turnTo(i, from));
+  });
+  hzMeasure();
+
+  /* ---------- liquid glass ----------
+     The light in the glass follows the pointer. In Chromium the glass also bends what is behind it: a displacement map
+     is drawn for each size, strongest in a thin band at the rim, flat in the middle. Other browsers keep the blur. */
+  D.addEventListener('pointermove', e => {
+    const g = e.target.closest && (e.target.closest('.glass') || (e.target.closest('.cd') || R).querySelector('.copen'));
+    if (!g || !(g.matches(':hover') || g.closest('.cd'))) return;
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--lx', (e.clientX - r.left).toFixed(0) + 'px');
+    g.style.setProperty('--ly', (e.clientY - r.top).toFixed(0) + 'px');
+  }, { passive: true });
+  const bends = navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium');
+  if (bends && 'ResizeObserver' in window) {
+    const NS = 'http://www.w3.org/2000/svg', defs = D.createElementNS(NS, 'svg'), made = new Map();
+    defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.setAttribute('aria-hidden', 'true');
+    defs.style.position = 'absolute';
+    D.body.append(defs);
+    const lensFor = (w, h, rad, pow) => {
+      const key = [w, h, rad, pow].join('-');
+      if (made.has(key)) return made.get(key);
+      const c = D.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d'), im = cx.createImageData(w, h), band = Math.min(h * 0.42, 18);
+      for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
+        const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+        const qx = Math.abs(px) - (w / 2 - rad), qy = Math.abs(py) - (h / 2 - rad);
+        const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
+        const deep = rad - len - Math.min(Math.max(qx, qy), 0);    // distance in from the edge
+        let nx = 0, ny = 0;
+        if (len > 0) { nx = ox / len * Math.sign(px); ny = oy / len * Math.sign(py); }
+        else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+        const k = Math.max(0, 1 - Math.max(0, deep) / band), m = k * k;
+        im.data[o] = 128 - nx * m * 127; im.data[o + 1] = 128 - ny * m * 127; im.data[o + 2] = 128; im.data[o + 3] = 255;
+      }
+      cx.putImageData(im, 0, 0);
+      const f = D.createElementNS(NS, 'filter'), id = 'lens' + made.size;
+      const set = (el, a) => { Object.entries(a).forEach(([n, val]) => el.setAttribute(n, val)); return el; };
+      set(f, { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+      f.append(set(D.createElementNS(NS, 'feImage'), { href: c.toDataURL(), x: 0, y: 0, width: w, height: h, result: 'map', preserveAspectRatio: 'none' }),
+        set(D.createElementNS(NS, 'feDisplacementMap'), { in: 'SourceGraphic', in2: 'map', scale: pow, xChannelSelector: 'R', yChannelSelector: 'G' }));
+      defs.append(f);
+      made.set(key, id);
+      return id;
+    };
+    const ro = new ResizeObserver(es => es.forEach(({ target: el }) => {
+      const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+      if (!w || !h) return;
+      const rad = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
+      el.style.setProperty('--lens', 'url(#' + lensFor(w, h, rad, el.matches('.segl') ? 15 : 46) + ')');
+    }));
+    D.querySelectorAll('.glass,.segl').forEach(el => ro.observe(el));
+  }
 
   /* ---------- depth: the opening's layers fold under the name ----------
      Speeds as a share of the scroll: the 金 0.45 (farthest), the name 0.2 (top sheet, lingers),

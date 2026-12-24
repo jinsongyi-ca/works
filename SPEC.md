@@ -2,6 +2,17 @@
 
 Build spec for Sonny Jin's résumé website. Everything here has been decided with Sonny; do not redesign. Where this file and a prototype disagree, this file wins. Where this file is silent, follow the prototypes, then `brand/BRAND.md`.
 
+## 2026-12 Less text, liquid glass (overrides everything below where they differ)
+
+Asked for by Songyi on 2026-12-23.
+
+- **Opening.** The line breaks before "and": "I turn market data into strategies / and proposals that win." "MBA, Schulich. Toronto." is gone from the subline.
+- **Highlights.** The page holds while the row of cards travels left with the scroll, from the first card to the last, then goes on. No loop: the row stops with the last card on the right margin. The page scroll is the only position, so a sideways swipe, a drag and Tab all move that. Cards are 45vw wide (82vw on phones) and show 88% of their width; each lies over the one before, and at the left margin a card slows, shrinks and darkens as the next slides over it. Speed draws the row slightly closer together and stopping lets it out again, critically damped: no bounce, no tilt. Under reduced motion or without JS it is the old grid.
+- **Company panels, all six.** No role and date line (the role is on the card, the years are in the timeline), no company name repeated in the description, no footnote under the big number. This replaces the rule that every big number carries a footnote; sources stay in this file.
+- **The gap / The move / The result.** One capsule selector over the three columns. The chosen column is in ink, the other two in `#767676`. The capsule glides on a critically damped spring, with no overshoot or stretch; pulled past either end it narrows and never leaves the track. It can be dragged or redirected mid-way and turns into a clear lens while it moves. On phones the three texts stack.
+- **How I worked it** is folded behind a button (NEO SOUL, SparkLease, CAOTAI).
+- **Liquid glass.** Every capsule and round button is `.glass`, frosted with a fine grain; no ink buttons. Capsules carry no arrows. The panel shows the company photo, far out of focus, at the top right and foot, so the glass has something to show. No scrollbar on the page or in the panel; in the panel a fade at the foot says there is more. The close button sits in the margin beside "See the work", both 44px tall on one line, and stays in view while the panel scrolls. The light follows the pointer. Chromium also bends what is behind the glass (displacement map); Safari and Firefox show the blurred version. The seal in the top bar is a gold 金 on a glass tile (`seal-glyph.svg`); favicon and footer keep the gold seal.
+
 ## 2026-12 Brand refresh (overrides everything below where they differ)
 
 Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in one step. `brand/BRAND.md` holds the full rules.
@@ -12,7 +23,9 @@ Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in o
 - **Opening.** All text is in within half a second. The brush 金 keeps its own pace. (Song-yi) reads clearly at rest.
 - **Company cards.** The hook and "Open" always show. 20px corners, no colour strip. "See the work" sits beside the company name in the panel.
 - **Case files.** Phones show 4 rows, 01 to 04, before "See all". On wide screens the drawing always fits above the bottom bar.
-- **Timeline.** Newest first: Next, then SparkLease back to Pacific, then Toolkit. The bridge ends "Here’s the whole road, newest first."
+- **Timeline.** Oldest first, because it is a story (this replaces newest first, 2026-12-24). The years stand on the trunk, as the axis; years with nothing to tell are skipped. Left of the axis: one thing everybody remembers from that year, in small grey, and under it Songyi’s own turning point in gold. Right: the job or school, with its logo, role, and years when it lasted past that year. The economy (2023 rates, 2025 tariffs) appears only as a world event, never as a reason for a job change. The MBA is told as a decision made when shows stopped in 2020. 2024 and 2025 have no personal line. A year turns from grey to ink as the trunk reaches it. On phones the axis runs down the left edge: the year and the world event share a line, the gold line follows, and each job or school is a light grey card with logo, name, role and years only. Its text is folded behind a corner arrow; the whole card is the tap target, for the full story or for its details. The bridge ends "Here’s the whole road, from the start."
+- **Timeline facts, checked 2026-12-24.** Adele "Hello" Oct 2015; Pokémon Go Jul 2016; Raptors Jun 2019; ChatGPT 30 Nov 2022; Bank of Canada rate 5% Jul 2023, highest in 22 years; Eras Tour, six Toronto shows, Nov 2024; Canadian youth (15 to 24) unemployment 14.7% Sep 2025, the highest since Sep 2010 outside 2020 and 2021 (Statistics Canada, The Daily, 9 Jan 2026); World Cup in Toronto Jun 2026.
+- **Hero subline** is keywords split by |: Marketing Strategy, Consumer Insights, Product Marketing, then Live Entertainment, Consumer Brands, Automotive. **Case files** has no intro line under its title.
 - **Touch.** Everything pressable reacts at once. In the work viewer a row follows the hand one to one, can be caught while it settles, and gives a little at either end.
 - **Contact.** The 金 is whole on desktop and has its own space under the text on phones.
 
