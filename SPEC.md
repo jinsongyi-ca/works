@@ -23,7 +23,9 @@ Asked for by Songyi on 2026-12-23. Built on its own so it can be taken back in o
 - **Opening.** All text is in within half a second. The brush 金 keeps its own pace. (Song-yi) reads clearly at rest.
 - **Company cards.** The hook and "Open" always show. 20px corners, no colour strip. "See the work" sits beside the company name in the panel.
 - **Case files.** Phones show 4 rows, 01 to 04, before "See all". On wide screens the drawing always fits above the bottom bar.
-- **Timeline.** Newest first: Next, then SparkLease back to Pacific, then Toolkit. The bridge ends "Here’s the whole road, newest first."
+- **Timeline.** Oldest first, because it is a story (this replaces newest first, 2026-12-24). The years stand on the trunk, as the axis; years with nothing to tell are skipped. Left of the axis: one thing everybody remembers from that year, in small grey, and under it Songyi’s own turning point in gold. Right: the job or school, with its logo, role, and years when it lasted past that year. The economy (2023 rates, 2025 tariffs) appears only as a world event, never as a reason for a job change. The MBA is told as a decision made when shows stopped in 2020. 2024 and 2025 have no personal line. A year turns from grey to ink as the trunk reaches it. On phones the axis runs down the left edge and everything stacks under its year. The bridge ends "Here’s the whole road, from the start."
+- **Timeline facts, checked 2026-12-24.** Adele "Hello" Oct 2015; Pokémon Go Jul 2016; Raptors Jun 2019; ChatGPT 30 Nov 2022; Bank of Canada rate 5% Jul 2023, highest in 22 years; Eras Tour, six Toronto shows, Nov 2024; Canadian unemployment 7.1% Aug 2025; World Cup in Toronto Jun 2026.
+- **Hero subline** is keywords split by |: Marketing Strategy, Consumer Insights, Product Marketing, then Live Entertainment, Consumer Brands, Automotive. **Case files** has no intro line under its title.
 - **Touch.** Everything pressable reacts at once. In the work viewer a row follows the hand one to one, can be caught while it settles, and gives a little at either end.
 - **Contact.** The 金 is whole on desktop and has its own space under the text on phones.
 

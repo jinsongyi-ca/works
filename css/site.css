@@ -88,7 +88,11 @@ h1 .w1{position:relative}
 h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight:500;letter-spacing:0;white-space:nowrap;line-height:1;color:var(--gold-small)}
 .inscr{display:flex;flex-direction:column;justify-content:space-between;font:500 26px/1 var(--cn);color:var(--ink);padding:.1em 0 .04em}
 .pos{margin:56px 0 0;font-weight:600;font-size:clamp(30px,2.9vw,42px);line-height:1.14;letter-spacing:-.022em;max-width:20em;color:var(--ink)}
-.who{margin:24px 0 0;font-size:18px;line-height:1.55;color:var(--muted);max-width:40em}
+.who{margin:24px 0 0;font-size:18px;line-height:1.7;color:var(--muted)}
+.who span{white-space:nowrap}.who i{font-style:normal;margin:0 .45em;opacity:.45}
+.who .b2,.who span:nth-of-type(3) i{display:none}
+@media (max-width:767px){.who .b3{display:none}.who .b2,.who span:nth-of-type(3) i{display:inline}.who span:nth-of-type(2n) i{display:none}}
+@media (max-width:379px){.who{font-size:14.5px!important}}
 .hcta{margin-top:26px}
 .hcta a{display:inline-block;color:var(--ink);font-size:17px;line-height:24px;text-decoration:none;padding:12px 24px;border-radius:999px}
 .hcta .ar{display:inline-block;transition:transform .2s var(--ease)}
@@ -294,7 +298,6 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .kfhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;margin:64px 0 24px}
 .kfhd .kicker{flex-basis:100%;margin:0}
 .kfhd h2{margin:0;font:600 44px/1.08 var(--sans);letter-spacing:-.028em}
-.kfsub{color:var(--muted);font-size:17px;max-width:46em}
 .kfchips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
 .no-js .kfchips,.no-js .kfall{display:none}
 .kfchip{all:unset;font:500 14px/20px var(--sans);letter-spacing:-.005em;box-sizing:border-box;cursor:pointer;border-radius:999px;padding:12px 18px;min-height:44px;color:var(--muted)}
@@ -464,28 +467,29 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .bridge p>span:not(.rw){display:block;color:var(--muted)}
 .bridge .bsub{margin-top:36px;font:400 17px/1.5 var(--sans);letter-spacing:0;color:var(--muted)}
 
-/* ---------- timeline: the pine trunk ---------- */
-.tl{padding:24px var(--m) 160px;background:var(--paper)}
-.road{position:relative;max-width:1120px}
-.trunk{position:absolute;left:212px;top:0;bottom:0;width:1px}
+/* ---------- timeline: the years are the trunk. Left: the world in grey, my own turning points in gold. Right: the work ---------- */
+.tl{--l:minmax(0,340px);--ax:150px;--tx:calc(340px + var(--ax)/2);padding:24px var(--m) 160px;background:var(--paper)}
+.road{position:relative;max-width:1180px;margin:0 auto}
+.trunk{position:absolute;left:var(--tx);top:0;bottom:0;width:1px}
 .trunk i{position:absolute;inset:0;background:var(--line);transform-origin:top;transform:scaleY(1)}
 .js .trunk i{transform:scaleY(0)}
-.nodes{list-style:none;margin:0;padding:0}
-.node{display:grid;grid-template-columns:180px 64px minmax(0,1fr);align-items:start;padding:26px 0;scroll-margin-top:110px}
-.yr{color:var(--muted);text-align:right;padding-top:9px}
-.mk{position:relative;justify-self:center;margin-top:12px;width:11px;height:11px;border-radius:50%;border:1px solid var(--muted);background:var(--paper);z-index:1}
-.mk::after{content:"";position:absolute;left:calc(100% + 6px);top:50%;width:18px;height:1px;background:var(--line)}
-.hl-node .mk{width:10px;height:10px;border-radius:0;border:0;background:var(--champ)}
-.next-node .mk{border-color:var(--ink)}
-.bd{padding-left:12px}
-.node{grid-template-rows:auto 1fr}
-.node>.yr{grid-column:1;grid-row:1}
-.node>.mk{grid-column:2;grid-row:1}
-.node>.bd{grid-column:3;grid-row:1/span 2}
-/* employer and school logos under the year: grey until the growing trunk reaches them */
-.tlogo{grid-column:1;grid-row:2;justify-self:end;margin-top:14px;line-height:0}
+.years{list-style:none;margin:0;padding:0}
+.yg{display:grid;grid-template-columns:var(--l) var(--ax) minmax(0,1fr);align-items:start;padding:44px 0}
+.yy{position:relative;grid-column:2;grid-row:1;justify-self:center;margin:0;padding:8px 0;background:var(--paper);font:600 30px/1 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--ink);transition:color .6s var(--ease)}
+.js .yg:not(.on) .yy{color:#B4B4B8}
+.then{grid-column:1;grid-row:1;justify-self:end;text-align:right;padding-top:11px;max-width:31ch}
+.wd{color:var(--muted);font-size:15px;line-height:1.5;text-wrap:balance}
+.mi{color:var(--gold-small);font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:pretty}
+.wd+.mi{margin-top:10px}
+.jobs{grid-column:3;grid-row:1;display:grid;gap:52px;padding-top:7px}
+.node{scroll-margin-top:120px}
+.yg-tool{position:relative;background:var(--paper)}
+/* employer and school logos: grey until the growing trunk reaches them */
+.tlogo{display:block;margin-bottom:16px;line-height:0}
 .tlogo img{display:block;height:var(--lh);width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
 .tlogo.on img{filter:none}
+.yrs{display:block;margin-top:4px;font:500 14px/20px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:1023px){.tl{--l:minmax(0,220px);--ax:112px;--tx:calc(220px + var(--ax)/2)}.yy{font-size:25px}}
 .org{margin:0;font:600 26px/1.2 var(--sans);letter-spacing:-.02em}
 .rl{display:block;margin-top:8px;color:var(--muted)}
 .sm{display:block;margin-top:10px;font-size:17px;line-height:1.5;max-width:60ch;color:var(--ink)}
@@ -501,7 +505,6 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .dt{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .dt li:first-child{margin-top:16px}
 .dt li{font-size:17px;line-height:1.45;padding-left:16px;border-left:1px solid var(--line)}
-.tool-node .mk{visibility:hidden}
 .tk{font-size:16px;line-height:1.6;color:var(--muted);padding-top:5px}
 .tk+.tk{padding-top:8px}
 .tk .caps{color:var(--ink)}
@@ -644,13 +647,14 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .bridge{padding:72px var(--m) 48px}
   .bridge p{font-size:28px}
   .road{padding-left:0}
-  .trunk{left:7px}
-  .node{grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto;row-gap:4px;padding:20px 0}
-  .node>.yr{grid-column:2;grid-row:1;text-align:left;padding:0 0 0 12px}
-  .node>.mk{grid-column:1;grid-row:1/4;margin-top:3px}
-  .mk::after{display:none}
-  .node>.bd{grid-column:2;grid-row:3}
-  .tlogo{grid-column:2;grid-row:2;justify-self:start;margin:10px 0 8px 12px}
+  .tl{--tx:3px}
+  .yg{grid-template-columns:minmax(0,1fr);padding:0 0 60px 26px}
+  .yy,.then,.jobs{grid-column:1;grid-row:auto}
+  .yy{justify-self:start;padding:0;font-size:32px}
+  .yy::before{content:"";position:absolute;left:-26px;top:12px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px var(--paper)}
+  .then{justify-self:start;text-align:left;padding-top:10px;max-width:none}
+  .jobs{gap:36px;padding-top:24px}
+  .bd{padding-left:0}
   .tlogo img{height:calc(var(--lh) * .8)}
   .org{font-size:23px}
   /* the 金 gets its own space under the last line, so it never sits behind the links */
@@ -837,3 +841,5 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .kfclose.glass:hover,.cf .glass:hover{background-color:rgba(255,255,255,.16)}
 }
 .csx.glass:active,.kfclose.glass:active,.cfx.glass:active,.cfzx.glass:active{transform:scale(.96)}
+@media (max-width:767px) and (max-height:800px){.hero .g{width:72vw;right:-20vw;bottom:13vh}}
+@media (max-width:767px) and (max-height:700px){.hero .g{width:58vw;right:-16vw}}
