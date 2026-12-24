@@ -21,28 +21,31 @@
     if (gc && typeof gc.count === 'function') { try { gc.count({ path, title: title || path, event: true }); } catch (e) { /* ignore */ } }
   };
 
-  /* ---------- the gap, the move, the result ----------
-     One glass capsule slides over three labels; the column under it reads in full, the other two go grey.
-     It runs on a spring, so it can be redirected or caught mid-way, and settles without a bounce. */
-  const stories = new Map();
-  D.querySelectorAll('.seg').forEach(seg => {
-    const btns = [...seg.querySelectorAll('.segb')], beats = [...seg.nextElementSibling.querySelectorAll('.beat')];
-    const thumb = seg.querySelector('.segt'), lens = seg.querySelector('.segl'), last = btns.length - 1;
-    let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = 0;
+  /* ---------- the sliding capsule ----------
+     One glass capsule slides over a row of labels: the three parts of a story, the case filters and the top bar.
+     It runs on a spring, so it can be redirected or caught mid-way, and settles without a bounce.
+     In rows marked .gl the labels differ in width, so the capsule takes the width of the label it is on.
+     "mark" is told which label the capsule is over; letting go after a drag clicks that label. */
+  function glide(track, btns, mark) {
+    const thumb = track.querySelector('.segt'), lens = track.querySelector('.segl'), last = btns.length - 1, fit = track.matches('.gl');
+    let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = -1, cells = [];
+    const size = () => { cells = btns.map(b => [b.offsetLeft, b.offsetWidth]); };
     const draw = () => {
-      /* left and right edges in segments; what a hand pulls past either end is taken off the width, so it never leaves the track */
+      /* what a hand pulls past either end is taken off the width, so the capsule never leaves the track */
+      const tall = (1 + lift * 0.04).toFixed(4);
+      if (fit) {
+        const p = Math.max(0, Math.min(last, x)), a = cells[Math.floor(p)], b = cells[Math.ceil(p)], f = p % 1, over = x - p;
+        const w = a[1] + (b[1] - a[1]) * f, l = a[0] + (b[0] - a[0]) * f + Math.max(0, over) * w;
+        thumb.style.width = (w * (1 - Math.abs(over))).toFixed(1) + 'px';
+        thumb.style.transform = `translateX(${l.toFixed(1)}px) scaleY(${tall})`;
+        return;
+      }
       const l = Math.max(0, x), w = Math.min(last + 1, x + 1) - l;
-      const tf = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${(1 + lift * 0.04).toFixed(4)})`;
-      thumb.style.transform = lens.style.transform = tf;
+      thumb.style.transform = lens.style.transform = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${tall})`;
       lens.style.opacity = lift.toFixed(3);
       thumb.style.opacity = (1 - lift * 0.5).toFixed(3);
     };
-    const mark = k => {
-      if (k === at) return;
-      at = k;
-      btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
-      beats.forEach((b, i) => b.classList.toggle('on', i === k));
-    };
+    const over = k => { if (k !== at) { at = k; mark(k); } };
     const frame = t => {
       let dt = Math.min(0.05, (t - t0) / 1000 || 0.016); t0 = t;
       const K = 190, C = 27;                                       // response about 0.45 s, critically damped
@@ -58,12 +61,18 @@
       raf = still ? 0 : requestAnimationFrame(frame);
     };
     const run = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); } };
-    const go = k => { to = k; mark(k); if (reduce) { x = to; v = lift = 0; draw(); } else run(); };
-    seg.addEventListener('pointerdown', e => {
-      if (e.button || !e.isPrimary) return;
-      const w = (seg.clientWidth - 8) / btns.length, px = (e.clientX - seg.getBoundingClientRect().left - 4) / w - 0.5;
+    const jump = k => { to = x = k; v = lift = 0; over(k); draw(); };
+    const go = k => {
+      to = k; over(k);
+      if (reduce) jump(k); else run();
+      if (fit && track.scrollWidth > track.clientWidth + 2) track.scrollTo({ left: cells[k][0] - (track.clientWidth - cells[k][1]) / 2, behavior: behavior() });
+    };
+    track.addEventListener('dragstart', e => e.preventDefault());
+    track.addEventListener('pointerdown', e => {
       moved = false;
-      grab = { id: e.pointerId, x0: e.clientX, w, on: Math.abs(px - x) < 0.5, from: x, trail: [[e.timeStamp, e.clientX]] };
+      if (e.button || !e.isPrimary || (fit && e.pointerType === 'touch' && track.scrollWidth > track.clientWidth + 2)) return;
+      const r = thumb.getBoundingClientRect();
+      grab = { id: e.pointerId, x0: e.clientX, w: r.width, on: e.clientX >= r.left && e.clientX <= r.right, from: x, trail: [[e.timeStamp, e.clientX]] };
       if (grab.on && !reduce) { held = true; v = 0; run(); }
     });
     addEventListener('pointermove', e => {
@@ -75,30 +84,46 @@
       if (p < 0) p = -0.12 * (1 - 1 / (1 - p * 2)); else if (p > last) p = last + 0.12 * (1 - 1 / (1 + (p - last) * 2));
       x = p;
       grab.trail.push([e.timeStamp, e.clientX]); if (grab.trail.length > 5) grab.trail.shift();
-      mark(Math.max(0, Math.min(last, Math.round(p))));
+      over(Math.max(0, Math.min(last, Math.round(p))));
       if (reduce) draw();
     });
     const drop = e => {
       if (!grab || e.pointerId !== grab.id) return;
       const g = grab; grab = null; held = false;
-      if (moved) {
-        const [ta, xa] = g.trail[0], [tb, xb] = g.trail[g.trail.length - 1];
-        v = tb > ta && e.timeStamp - tb < 80 ? (xb - xa) / (tb - ta) * 1000 / g.w : 0;
-        go(Math.max(0, Math.min(last, Math.round(x + v * 0.12))));
-        setTimeout(() => { moved = false; }, 0);
-      } else run();
+      if (!moved) { run(); return; }
+      const [ta, xa] = g.trail[0], [tb, xb] = g.trail[g.trail.length - 1];
+      v = tb > ta && e.timeStamp - tb < 80 ? (xb - xa) / (tb - ta) * 1000 / g.w : 0;
+      const n = Math.max(0, Math.min(last, Math.round(x + v * 0.12)));
+      go(n);
+      setTimeout(() => { moved = false; btns[n].click(); }, 0);
     };
     addEventListener('pointerup', drop);
     addEventListener('pointercancel', drop);
+    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     btns.forEach((b, k) => {
-      b.addEventListener('click', () => { if (!moved) go(k); });
-      b.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, n = k + d;
-        if (d && btns[n]) { e.preventDefault(); btns[n].focus(); go(n); }
+      b.addEventListener('click', () => go(k));
+      if (b.matches('button')) b.addEventListener('keydown', e => {
+        const n = k + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0);
+        if (n !== k && btns[n]) { e.preventDefault(); btns[n].focus(); btns[n].click(); }
       });
     });
-    beats.forEach((b, k) => b.addEventListener('click', () => { if (k !== at) go(k); }));
-    stories.set(seg.closest('.case'), () => { to = x = v = lift = 0; mark(0); draw(); });
+    if (fit) {
+      const fix = () => { size(); draw(); };
+      if ('ResizeObserver' in window) new ResizeObserver(fix).observe(track); else addEventListener('resize', fix);
+      if (D.fonts && D.fonts.ready) D.fonts.ready.then(fix);
+    }
+    size(); jump(0);
+    return { go, jump, get at() { return at; } };
+  }
+  const press1 = (btns, k) => btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+
+  /* the gap, the move, the result: the column under the capsule reads in full, the other two go grey */
+  const stories = new Map();
+  D.querySelectorAll('.seg').forEach(seg => {
+    const btns = [...seg.querySelectorAll('.segb')], beats = [...seg.nextElementSibling.querySelectorAll('.beat')];
+    const g = glide(seg, btns, k => { press1(btns, k); beats.forEach((b, i) => b.classList.toggle('on', i === k)); });
+    beats.forEach((b, k) => b.addEventListener('click', () => { if (k !== g.at) g.go(k); }));
+    stories.set(seg.closest('.case'), () => g.jump(0));
   });
   function resetStory(c) {
     const f = stories.get(c); if (f) f();
@@ -173,10 +198,11 @@
   D.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openPanel(+b.dataset.i, b)));
 
   /* ---------- timeline ---------- */
-  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo'), years = D.querySelectorAll('.yg');
+  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo'), years = D.querySelectorAll('.yg'), pics = D.querySelectorAll('.wm, .phs');
   function updateTrunk() {
     const edge = innerHeight * 0.75;
     tlogos.forEach(l => l.classList.toggle('on', reduce || l.getBoundingClientRect().top < edge));
+    pics.forEach(p => p.classList.toggle('in', reduce || p.parentElement.getBoundingClientRect().top < innerHeight * 0.8));
     years.forEach(y => y.classList.toggle('on', reduce || y.getBoundingClientRect().top < edge));
     if (reduce) { trunk.style.transform = 'scaleY(1)'; return; }
     const r = road.getBoundingClientRect();
@@ -201,8 +227,23 @@
     const line = bar.offsetHeight / 2;
     bar.classList.toggle('dark', opening.getBoundingClientRect().bottom > line || contact.getBoundingClientRect().top < line);
   }
+  /* the capsule in the top bar rests on the section you are in; after a click it goes straight there and waits for the page */
+  const nseg = $('nseg'), nav = [...nseg.querySelectorAll('.segb')], rooms = nav.map(a => D.querySelector(a.getAttribute('href')));
+  const spy = glide(nseg, nav, k => {
+    nav.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    nseg.classList.toggle('off', !nav[k].offsetWidth);              // on phones some sections have no label
+  });
+  let waiting = 0;
+  const wait = () => { clearTimeout(waiting); waiting = setTimeout(() => { waiting = 0; updateSpy(); }, 160); };
+  nav.forEach(a => a.addEventListener('click', wait));
+  function updateSpy() {
+    if (waiting) { wait(); return; }
+    let k = 0;
+    rooms.forEach((r, i) => { if (r.getBoundingClientRect().top <= innerHeight * 0.4) k = i; });
+    if (k !== spy.at && !nseg.matches(':active')) spy.go(k);
+  }
   let ticking = false;
-  function update() { ticking = false; updateBar(); updateTrunk(); }
+  function update() { ticking = false; updateBar(); updateSpy(); updateTrunk(); }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
@@ -648,7 +689,7 @@
   bar.addEventListener('focusin', () => bar.classList.remove('away'));
 
   /* ---------- case files ----------
-     Cards filter by ability; eight show first, "See all" adds the rest. A card opens a full-screen sheet:
+     Cards filter by ability; one for each ability shows first, "See all" adds the rest. A card opens a full-screen sheet:
      chapter band, three steps that build the drawing, and "Up next" at the foot. Opening pushes #how-<slug>. */
   const kf = $('cases');
   if (kf) {
@@ -657,9 +698,8 @@
     const kChips = [...kf.querySelectorAll('.kfchip')], kMore = $('kfmore');
     const kd = $('kfd'), kp = $('kfp'), kStep = $('kfstep'), kUp = $('kfup'), kHint = $('kfhint');
     let kFilter = 'all', kAll = false, kOpen = -1, kAt = 1, kPushed = false, kReturn = null, kRaf = 0;
-    /* before "See all": the featured cards on wider screens, only the 4 marked .kftop on phones */
-    const narrowMQ = matchMedia('(max-width: 767px)');
-    const shown = li => (kFilter === 'all' ? (kAll || (narrowMQ.matches ? li.classList.contains('kftop') : !li.classList.contains('kfx'))) : li.dataset.g === kFilter);
+    /* before "See all": one case for each ability (.kftop) */
+    const shown = li => (kFilter === 'all' ? (kAll || li.classList.contains('kftop')) : li.dataset.g === kFilter);
     function applyFilter(animate) {
       kItems.forEach((li, i) => {
         const was = !li.hidden, on = shown(li);
@@ -667,10 +707,11 @@
         li.classList.remove('rise');
         if (animate && on && !was && !reduce) { li.style.animationDelay = (i % 6) * 0.05 + 's'; void li.offsetWidth; li.classList.add('rise'); }
       });
-      kChips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === kFilter)));
+      kItems.filter(li => !li.hidden).forEach((li, i) => { li.querySelector('.kfn').textContent = String(i + 1).padStart(2, '0'); });
       kMore.hidden = kFilter !== 'all' || kAll;
       kMore.setAttribute('aria-expanded', String(kAll));
     }
+    glide(kf.querySelector('.kfchips'), kChips, k => press1(kChips, k));
     kChips.forEach(c => c.addEventListener('click', () => { kFilter = c.dataset.f; applyFilter(true); }));
     kMore.addEventListener('click', () => {
       const before = kItems.map(li => li.hidden);
@@ -679,7 +720,6 @@
       if (first) first.querySelector('a').focus({ preventScroll: true });
     });
     applyFilter(false);
-    narrowMQ.addEventListener('change', () => applyFilter(false));
     /* the reading order for "Up next": the cards as shown; a case opened from a link that isn't shown reads through all */
     const kOrder = () => {
       const o = kItems.map((li, i) => (li.hidden ? -1 : i)).filter(i => i >= 0);
@@ -1016,6 +1056,8 @@
      percentage offsets for photos and drawings, which sit oversized inside their frames. Wider screens only; off under reduced motion. */
   const drift = [
     ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)')].map(el => ({ el, f: -0.06 })),
+    ...[...D.querySelectorAll('.wm')].map(el => ({ el, f: -0.05 })),
+    ...[...D.querySelectorAll('.phs')].map(el => ({ el, f: 0.035 })),
     ...[...D.querySelectorAll('.kfn')].map(el => ({ el, f: -0.05 })),
     ...[...D.querySelectorAll('.kfcv')].map(el => ({ el, f: -0.025 })),
     ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2, up: 0.03 })),
