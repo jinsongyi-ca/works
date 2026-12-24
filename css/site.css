@@ -470,8 +470,8 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .bridge .bsub{margin-top:36px;font:400 17px/1.5 var(--sans);letter-spacing:0;color:var(--muted)}
 
 /* ---------- timeline: the years are the trunk. Left: the world in grey, my own turning points in gold. Right: the work ---------- */
-.tl{--l:minmax(0,430px);--ax:140px;--tx:calc(430px + var(--ax)/2);padding:24px var(--m) 160px;background:var(--paper)}
-.road{position:relative;max-width:1296px;margin:0 auto}
+.tl{--l:minmax(0,340px);--ax:150px;--tx:calc(340px + var(--ax)/2);padding:24px var(--m) 160px;background:var(--paper)}
+.road{position:relative;max-width:1180px;margin:0 auto}
 .trunk{position:absolute;left:var(--tx);top:0;bottom:0;width:1px}
 .trunk i{position:absolute;inset:0;background:var(--line);transform-origin:top;transform:scaleY(1)}
 .js .trunk i{transform:scaleY(0)}
@@ -479,8 +479,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .yg{display:grid;grid-template-columns:var(--l) var(--ax) minmax(0,1fr);align-items:start;padding:44px 0}
 .yy{position:relative;grid-column:2;grid-row:1;justify-self:center;margin:0;padding:8px 0;background:var(--paper);font:600 30px/1 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--ink);transition:color .6s var(--ease)}
 .js .yg:not(.on) .yy{color:#B4B4B8}
-.then{grid-column:1;grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:start;text-align:right;padding-top:11px}
-.wd,.mi{grid-column:2;justify-self:end;max-width:31ch}
+.then{grid-column:1;grid-row:1;justify-self:end;text-align:right;padding-top:11px;max-width:31ch}
 .wd{color:var(--muted);font-size:15px;line-height:1.5;text-wrap:balance}
 .mi{color:var(--gold-small);font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:pretty}
 .wd+.mi{margin-top:10px}
@@ -492,36 +491,7 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .tlogo img{display:block;height:var(--lh);width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.5);transition:filter .6s var(--ease)}
 .tlogo.on img{filter:none}
 .yrs{display:block;margin-top:4px;font:500 14px/20px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
-/* pictures. Left: a small picture of the moment, by its line. Right: Songyi's own photos of the work, the first in front.
-   They arrive as the trunk reaches them: the left one slides in from the side, the right ones fan out from behind the first */
-.wm{grid-column:1;grid-row:1/span 3;position:relative;width:132px;margin:-11px 0 0;align-self:start}
-.wm img{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 10px 26px rgba(0,0,0,.13)}
-.wm{transition:transform .9s var(--ease),opacity .7s var(--ease)}
-.js .wm:not(.in){opacity:0;transform:translateX(-28px) scale(.94)}
-.wm.album img{border-radius:4px}
-.wm.album::before{content:"";position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,#0b0b0c 0 5%,#b8965f 5.5% 17%,#0b0b0c 17.5% 19%,transparent 19.5%),repeating-radial-gradient(circle,#141416 0 1.5px,#232326 2px 3px);transform:translateX(-30%) rotate(-60deg);transition:transform 1.4s .25s var(--ease)}
-.js .wm.album:not(.in)::before{transform:none}
-/* two films, one summer: the second cover slides out from behind the first */
-.wm.duo img{border-radius:4px}
-.wm.duo img:first-child{position:absolute;inset:0;transform:translate(-26%,0) scale(.88);transition:transform 1.4s .25s var(--ease)}
-.js .wm.duo:not(.in) img:first-child{transform:scale(.88)}
-.wm.logo img{object-fit:contain;padding:10%;background:#fff}
-.wm.logo.mk img{padding:22%}
-.node:has(>.phs){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:32px;align-items:start}
-.node:has(>.phs)>:not(.phs){grid-column:1}
-.node>.phs{grid-column:2;grid-row:1/span 4}
-.phs{position:relative;display:block;height:186px;width:300px}
-.phs img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:16px;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 12px 30px rgba(0,0,0,.16);transform-origin:100% 50%;transition:transform 1s var(--ease),opacity .7s var(--ease)}
-.phs.n2 img,.phs.n3 img{width:80%}
-.phs img:nth-child(1){z-index:3}.phs img:nth-child(2){z-index:2;transform:translateX(12.5%) scale(.9)}.phs img:nth-child(3){z-index:1;transform:translateX(25%) scale(.8)}
-.phs.n2 img:nth-child(2){transform:translateX(25%) scale(.88)}
-.js .phs:not(.in) img{opacity:0;transform:translateY(26px) scale(.96)}
-@media (hover:hover) and (pointer:fine){.phs:hover img:nth-child(1){transform:translateX(-3%)}.phs.n3:hover img:nth-child(2){transform:translateX(15%) scale(.92)}.phs.n3:hover img:nth-child(3){transform:translateX(31%) scale(.83)}.phs.n2:hover img:nth-child(2){transform:translateX(29%) scale(.9)}}
-@media (min-width:1360px){.wm{width:160px}.node:has(>.phs){grid-template-columns:minmax(0,1fr) 340px}.phs{width:340px;height:212px}}
-.solo{margin:0;display:flex;align-items:flex-start;gap:32px;flex-direction:row-reverse;justify-content:space-between}
-.solo figcaption{padding-top:4px;font-size:15px;line-height:1.5;color:var(--muted);max-width:24ch}
-@media (max-width:1199px){.tl{--l:minmax(0,360px);--ax:120px;--tx:calc(360px + var(--ax)/2)}.wm{width:104px}.node:has(>.phs){grid-template-columns:minmax(0,1fr) 220px;column-gap:20px}.phs{width:220px;height:140px}}
-@media (max-width:1023px){.tl{--l:minmax(0,230px);--ax:104px;--tx:calc(230px + var(--ax)/2)}.yy{font-size:25px}.then{grid-template-columns:1fr}.wm{grid-column:1;grid-row:1;justify-self:end;margin:-6px 0 12px;width:88px;translate:none!important}.wd,.mi{grid-column:1}.phs{width:150px;height:110px}.node:has(>.phs){grid-template-columns:minmax(0,1fr) 150px}}
+@media (max-width:1023px){.tl{--l:minmax(0,220px);--ax:112px;--tx:calc(220px + var(--ax)/2)}.yy{font-size:25px}}
 .org{margin:0;font:600 26px/1.2 var(--sans);letter-spacing:-.02em}
 .rl{display:block;margin-top:8px;color:var(--muted)}
 .sm{display:block;margin-top:10px;font-size:17px;line-height:1.5;max-width:60ch;color:var(--ink)}
@@ -559,11 +529,6 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
 .cl a{text-decoration:none;color:var(--ink);padding:12px 20px;border-radius:999px}
 .foot{position:absolute;left:var(--m);right:var(--m);bottom:36px;z-index:2;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
 .foot img{display:block}
-.cred{position:relative;margin-left:auto}
-.cred summary{cursor:pointer;list-style:none;padding:6px 0;transition:color .3s var(--ease)}.cred summary::-webkit-details-marker{display:none}
-.cred summary:hover,.cred[open] summary{color:var(--ink)}
-.credp{position:absolute;right:0;bottom:calc(100% + 14px);width:min(380px,calc(100vw - 2*var(--m)));padding:18px 20px;border-radius:18px;background:#1C1C1E;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(0,0,0,.5);font-size:13px;line-height:1.6}
-.credp p{margin:0}.credp p+p{margin-top:8px}.credp a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
 
 /* ---------- the work: Cover Flow viewer ---------- */
 .evidence-src{display:none}
@@ -686,15 +651,11 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   /* one column: the year and the world share a line, the turning point follows in gold, and the work sits in grey cards.
      What a job was about stays folded: a card opens its full story, or its details */
   .tl{--tx:3px}
-  .yg{grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;padding:0 0 52px 24px}
-  .wm{grid-column:3;grid-row:1;width:60px;margin:0;align-self:center}
-  .wm img{border-radius:11px}.wm.album img,.wm.duo img{border-radius:3px}
-  .js .wm:not(.in){transform:translateX(18px) scale(.94)}
-  .wm.duo img:first-child{transform:translate(-15%,0) scale(.88)}.wm.album::before{transform:translateX(-18%) rotate(-60deg)}
+  .yg{grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:0 0 52px 24px}
   .then{display:contents}
   .yy{grid-column:1;grid-row:1;align-self:center;padding:0;font-size:30px}
   .yy::before{content:"";position:absolute;left:-24px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px var(--paper)}
-  .wd,.mi{justify-self:start;text-align:left;text-wrap:balance}
+  .wd,.mi{text-align:left;text-wrap:balance}
   .wd{grid-column:2;grid-row:1;align-self:center;font-size:13.5px;line-height:1.35}
   .mi,.wd+.mi{grid-column:1/-1;grid-row:2;margin-top:14px;font-size:17px}
   .jobs{grid-column:1/-1;grid-row:3;gap:10px;padding-top:18px}
@@ -702,18 +663,12 @@ h1 sup{position:absolute;right:0;left:auto;top:-.2em;font-size:.12em;font-weight
   .tlogo{margin-bottom:14px}
   .tlogo img{height:calc(var(--lh) * .72);mix-blend-mode:multiply}
   .rl{margin-top:4px;padding-right:32px}
-  .node:has(>.phs){display:block;padding-right:128px;min-height:132px}
-  .phs,.node>.phs{position:absolute;right:0;top:0;bottom:0;width:112px;height:auto;overflow:hidden;border-radius:0 18px 18px 0}
-  .phs img:nth-child(1){width:100%;border-radius:0;box-shadow:none}.phs img:nth-child(n+2){display:none}
-  .js .phs:not(.in) img{transform:scale(1.12)}
-  .node:has(>.phs) .rl{padding-right:0}
-  .solo{position:relative;display:block;padding:18px 128px 18px 18px;min-height:112px;border-radius:18px;background:#F5F5F7}
+  .yrs{position:absolute;right:18px;top:18px;margin:0}
   .kit{font-size:14px}
   .js .node:not(.open):not(.next-node) .sm{display:none}
   .sm{font-size:16px}
   /* the label stays for screen readers; the arrow in the corner is enough on a card that is one button */
   .yg .told,.js .yg .more{display:block;font-size:0;line-height:0;margin:0;padding:0;border:0}
-  .node:has(>.phs) .told .ar{display:none}
   .yg .told .ar,.yg .more .ar{position:absolute;right:18px;bottom:16px;font-size:17px;line-height:20px;color:var(--ink)}
   .told::after,.more::after{content:"";position:absolute;inset:0;border-radius:18px}
   .node.open .more::after{inset:auto 0 0 0;height:52px}

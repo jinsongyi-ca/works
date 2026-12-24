@@ -198,11 +198,10 @@
   D.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openPanel(+b.dataset.i, b)));
 
   /* ---------- timeline ---------- */
-  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo'), years = D.querySelectorAll('.yg'), pics = D.querySelectorAll('.wm, .phs');
+  const road = D.querySelector('.road'), trunk = $('trunk'), tlogos = D.querySelectorAll('.tlogo'), years = D.querySelectorAll('.yg');
   function updateTrunk() {
     const edge = innerHeight * 0.75;
     tlogos.forEach(l => l.classList.toggle('on', reduce || l.getBoundingClientRect().top < edge));
-    pics.forEach(p => p.classList.toggle('in', reduce || p.parentElement.getBoundingClientRect().top < innerHeight * 0.8));
     years.forEach(y => y.classList.toggle('on', reduce || y.getBoundingClientRect().top < edge));
     if (reduce) { trunk.style.transform = 'scaleY(1)'; return; }
     const r = road.getBoundingClientRect();
@@ -1056,8 +1055,6 @@
      percentage offsets for photos and drawings, which sit oversized inside their frames. Wider screens only; off under reduced motion. */
   const drift = [
     ...[...D.querySelectorAll('.hlh, .kfhd, .bridge p:not(.bsub)')].map(el => ({ el, f: -0.06 })),
-    ...[...D.querySelectorAll('.wm')].map(el => ({ el, f: -0.05 })),
-    ...[...D.querySelectorAll('.phs')].map(el => ({ el, f: 0.035 })),
     ...[...D.querySelectorAll('.kfn')].map(el => ({ el, f: -0.05 })),
     ...[...D.querySelectorAll('.kfcv')].map(el => ({ el, f: -0.025 })),
     ...[...D.querySelectorAll('.close .g.found')].map(el => ({ el, f: -0.2, up: 0.03 })),
