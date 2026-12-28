@@ -12,6 +12,13 @@ Asked for by Songyi on 2026-12-23.
   - The bridge has no second line. Case files opens with its kicker and "How I work a problem."; "That's what happened / Here's how I think" is gone. The list shows 4 cases, one per ability, in compact rows; "See all 13 cases" stays. Case numbers follow the order on the page.
   - One selector everywhere: `glide()` in `js/site.js` drives the panel steps, the case filters and the section links in the top bar. Click it, drag it or flick it; critically damped, stops inside its track. The top bar capsule follows the section on screen. Résumé stays its own button.
   - Hover light on glass is soft and wide (`--g-light`), scale 1.025.
+  - Glass optics, 2026-12-28, after glisse by Kelvin Zhang (MIT, notice in `licenses/glisse.txt`; ideas and formulas rewritten in `js/site.js`, the React package is not used):
+    - Glass blurs first and bends second, so the edge stays crisp. The bend covers 30% of the height, with a trace of colour split (Chromium only).
+    - The rim light is drawn per size: brightest at the top left and bottom right, in every browser.
+    - Clear glass (1.5px blur) over photos and in the viewer, frosted glass (6px) everywhere else.
+    - A press makes a capsule swell by 5px (8px for a finger) with no bounce. It no longer shrinks.
+    - All three selectors share one capsule. Held or travelling, it turns clear and shows the labels under it 12% larger (every browser), bent slightly at the rim (Chromium).
+    - The top bar has no hard edge: the page blurs and fades out under it. The blur sits on `::before` and `::after`, never on `.bar`, or the glass in the bar cannot see the page.
   - Timeline entries, later on 2026-12-24: the logo carries the company name, so the headline is the role. The name shows in the grey line only where the logo is hard to read (NEO SOUL, CAOTAI, CloudGate); everywhere else it stays for screen readers. Under it one line, then indented 15px bullets, always open on desktop. NEO SOUL lists its artists without cities: tour posters and accounts are not a reliable source for which stops were ours. "The full story" is a glass capsule. On phones a card opens and closes on tap, with the capsule inside.
   - Pacific uses the university logo (`img/logos/pacific.png`), not the business school: Songyi was in the Conservatory of Music. No GPA next to "with distinction". Live Nation, in the timeline and in its panel, speaks of blue ocean markets and underserved audiences, not of South Asian audiences.
   - 2019 is gone from the timeline (it repeated 2015). SparkLease does not name the brands signed, in the panel or the timeline: it was not Songyi's work alone.

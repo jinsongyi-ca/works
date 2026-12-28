@@ -21,29 +21,126 @@
     if (gc && typeof gc.count === 'function') { try { gc.count({ path, title: title || path, event: true }); } catch (e) { /* ignore */ } }
   };
 
+  /* ---------- how the glass bends and catches light ----------
+     The optics follow glisse by Kelvin Zhang (MIT, see licenses/glisse.txt), rewritten here without React.
+     Light enters a rounded edge and is refracted by glass of index 1.5, so the pull is strong at the rim and gone
+     30% of the way in. Red is pulled a little further than blue. Only Chromium can do this to a live page. */
+  const NS = 'http://www.w3.org/2000/svg';
+  const bends = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium'));
+  const edge = (() => {
+    const s = [];
+    for (let i = 0; i < 256; i++) {
+      const t = Math.max(0.004, i / 255), up = (1 - (1 - t) ** 4) ** 0.25, hit = Math.atan((1 - t) ** 3 / up ** 3);
+      s.push(Math.tan(hit - Math.asin(Math.sin(hit) / 1.5)) * (0.6 + up));
+    }
+    const top = Math.max(...s);
+    return t => t >= 1 ? 0 : s[Math.round(Math.max(0, t) * 255)] / top;
+  })();
+  /* walks a rounded box pixel by pixel: how far in from the edge, and which way out is */
+  const walk = (w, h, rad, k, paint) => {
+    const c = D.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const cx = c.getContext('2d'), im = cx.createImageData(c.width, c.height);
+    for (let y = 0, o = 0; y < c.height; y++) for (let x = 0; x < c.width; x++, o += 4) {
+      const px = (x + 0.5) / k - w / 2, py = (y + 0.5) / k - h / 2;
+      const qx = Math.abs(px) - (w / 2 - rad), qy = Math.abs(py) - (h / 2 - rad);
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
+      let nx = 0, ny = 0;
+      if (len > 0) { nx = ox / len * Math.sign(px); ny = oy / len * Math.sign(py); }
+      else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+      paint(im.data, o, rad - len - Math.min(Math.max(qx, qy), 0), nx, ny);
+    }
+    cx.putImageData(im, 0, 0);
+    return c.toDataURL();
+  };
+  /* the rim light: brightest where the edge faces the top left or the bottom right, thicker round the corners */
+  const rims = new Map();
+  const rimFor = (w, h, rad) => {
+    const key = [w, h, rad].join('-'), k = Math.min(devicePixelRatio || 1, 3);
+    if (!rims.has(key)) rims.set(key, walk(w, h, rad, k, (d, o, deep, nx, ny) => {
+      const face = Math.abs(nx + ny), along = Math.max(0, deep) / (1.22 * Math.sqrt(Math.max(1, face)));
+      const cover = Math.max(0, Math.min(1, deep * k + 0.5));
+      d[o] = d[o + 1] = d[o + 2] = 255;
+      d[o + 3] = along < 1 ? 255 * (0.22 + 0.78 * Math.min(1, face) ** 1.5) * (1 - along ** 1.5) * cover : 0;
+    }));
+    return rims.get(key);
+  };
+  const lenses = new Map();
+  let shelf = null;
+  const make = (n, a) => { const el = D.createElementNS(NS, n); Object.entries(a).forEach(([q, val]) => el.setAttribute(q, val)); return el; };
+  const lensFor = (w, h, rad, own) => {
+    const key = own || [w, h, rad].join('-');
+    if (lenses.has(key)) return lenses.get(key);
+    if (!shelf) { shelf = make('svg', { width: 0, height: 0, 'aria-hidden': 'true' }); shelf.style.position = 'absolute'; D.body.append(shelf); }
+    const band = Math.min(0.3 * Math.min(w, h), 36), id = 'lens' + lenses.size;
+    const map = walk(w, h, rad, 2, (d, o, deep, nx, ny) => {
+      const m = deep < 0 ? 0 : edge(deep / band);
+      d[o] = 128 - nx * m * 127; d[o + 1] = 128 - ny * m * 127; d[o + 2] = 128; d[o + 3] = 255;
+    });
+    const f = make('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+    const img = make('feImage', { href: map, x: 0, y: 0, width: w, height: h, result: 'map', preserveAspectRatio: 'none' });
+    const rays = [[1.12, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0'], [1.06, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0'], [1, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0']].map(([more, only], i) => {
+      const ray = make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' + i });
+      f.append(...(i ? [] : [img]), ray, make('feColorMatrix', { in: 'd' + i, values: only + ' 0 0 0 1 0', result: 'c' + i }));
+      return [ray, more];
+    });
+    f.append(make('feBlend', { in: 'c0', in2: 'c1', mode: 'screen', result: 'c01' }), make('feBlend', { in: 'c01', in2: 'c2', mode: 'screen' }));
+    const pull = by => rays.forEach(([ray, more]) => ray.setAttribute('scale', (by * more).toFixed(2)));
+    pull(2 * band);
+    shelf.append(f);
+    const made = { id, pull, band, fit: to => { f.setAttribute('width', to); img.setAttribute('width', to); } };
+    lenses.set(key, made);
+    return made;
+  };
+  /* the capsule's own lens: one per row, stretched to the width it has at the moment */
+  let lanes = 0;
+  const bend = bends && ((pane, w, h, lift) => {
+    if (!pane.lens) { pane.lens = lensFor(Math.round(w), h, h / 2, 'row' + lanes++); pane.style.filter = `url(#${pane.lens.id})`; }
+    pane.lens.fit(w.toFixed(1)); pane.lens.pull(0.36 * pane.lens.band * lift);
+  });
+
   /* ---------- the sliding capsule ----------
      One glass capsule slides over a row of labels: the three parts of a story, the case filters and the top bar.
      It runs on a spring, so it can be redirected or caught mid-way, and settles without a bounce.
-     In rows marked .gl the labels differ in width, so the capsule takes the width of the label it is on.
+     The capsule takes the width of the label it is on, so the labels can differ in width.
+     While it is held or travelling it lifts into a clear lens: the labels under it are hidden and the lens shows its own
+     copy of them, a little larger, which works in every browser. Chromium also bends that copy at the rim (see bend).
      "mark" is told which label the capsule is over; letting go after a drag clicks that label. */
   function glide(track, btns, mark) {
-    const thumb = track.querySelector('.segt'), lens = track.querySelector('.segl'), last = btns.length - 1, fit = track.matches('.gl');
-    let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = -1, cells = [];
-    const size = () => { cells = btns.map(b => [b.offsetLeft, b.offsetWidth]); };
+    const thumb = track.querySelector('.segt'), last = btns.length - 1;
+    let x = 0, v = 0, to = 0, lift = 0, held = false, grab = null, moved = false, raf = 0, t0 = 0, at = -1, cells = [], high = 0;
+    let lens = track.querySelector('.segl');
+    if (!lens) { lens = D.createElement('i'); lens.className = 'segl'; lens.setAttribute('aria-hidden', 'true'); track.append(lens); }
+    const pane = D.createElement('i'), row = D.createElement('i');
+    pane.className = 'segp'; row.className = 'segr';
+    const copies = btns.map(b => { const c = D.createElement('b'); c.dataset.t = b.textContent.trim(); row.append(c); return c; });
+    pane.append(row); lens.append(pane);
+    const size = () => {
+      cells = btns.map(b => [b.offsetLeft, b.offsetWidth]);
+      high = lens.offsetHeight;
+      const f = getComputedStyle(btns[0]);
+      row.style.font = f.font; row.style.letterSpacing = f.letterSpacing;
+      copies.forEach((c, i) => { c.style.left = cells[i][0] + 'px'; c.style.width = cells[i][1] + 'px'; c.hidden = !cells[i][1]; });
+    };
     const draw = () => {
       /* what a hand pulls past either end is taken off the width, so the capsule never leaves the track */
-      const tall = (1 + lift * 0.04).toFixed(4);
-      if (fit) {
-        const p = Math.max(0, Math.min(last, x)), a = cells[Math.floor(p)], b = cells[Math.ceil(p)], f = p % 1, over = x - p;
-        const w = a[1] + (b[1] - a[1]) * f, l = a[0] + (b[0] - a[0]) * f + Math.max(0, over) * w;
-        thumb.style.width = (w * (1 - Math.abs(over))).toFixed(1) + 'px';
-        thumb.style.transform = `translateX(${l.toFixed(1)}px) scaleY(${tall})`;
-        return;
+      const p = Math.max(0, Math.min(last, x)), a = cells[Math.floor(p)], b = cells[Math.ceil(p)], f = p % 1, past = x - p;
+      const full = a[1] + (b[1] - a[1]) * f, l = a[0] + (b[0] - a[0]) * f + Math.max(0, past) * full, w = full * (1 - Math.abs(past));
+      thumb.style.width = lens.style.width = w.toFixed(1) + 'px';
+      thumb.style.transform = lens.style.transform = `translateX(${l.toFixed(1)}px) scaleY(${(1 + lift * 0.04).toFixed(4)})`;
+      track.style.setProperty('--lift', lift.toFixed(3));
+      const up = lift > 0 && w > 0;
+      lens.classList.toggle('up', up);
+      if (up) {
+        const m = 1 + lift * 0.12;
+        row.style.transform = `translate(${(w / 2 - (l + w / 2) * m).toFixed(2)}px,${(high / 2 * (1 - m)).toFixed(2)}px) scale(${m.toFixed(4)})`;
+        if (bend) bend(pane, w, high, lift);
       }
-      const l = Math.max(0, x), w = Math.min(last + 1, x + 1) - l;
-      thumb.style.transform = lens.style.transform = `translateX(${(l * 100).toFixed(2)}%) scale(${w.toFixed(4)},${tall})`;
-      lens.style.opacity = lift.toFixed(3);
-      thumb.style.opacity = (1 - lift * 0.5).toFixed(3);
+      btns.forEach((q, i) => {
+        const from = l - cells[i][0], end = from + w;
+        const cut = up && end > 0 && from < cells[i][1]
+          ? `linear-gradient(90deg,#000 ${from.toFixed(1)}px,transparent 0,transparent ${end.toFixed(1)}px,#000 0)` : '';
+        q.style.webkitMaskImage = q.style.maskImage = cut;
+      });
     };
     const over = k => { if (k !== at) { at = k; mark(k); } };
     const frame = t => {
@@ -65,12 +162,12 @@
     const go = k => {
       to = k; over(k);
       if (reduce) jump(k); else run();
-      if (fit && track.scrollWidth > track.clientWidth + 2) track.scrollTo({ left: cells[k][0] - (track.clientWidth - cells[k][1]) / 2, behavior: behavior() });
+      if (track.scrollWidth > track.clientWidth + 2) track.scrollTo({ left: cells[k][0] - (track.clientWidth - cells[k][1]) / 2, behavior: behavior() });
     };
     track.addEventListener('dragstart', e => e.preventDefault());
     track.addEventListener('pointerdown', e => {
       moved = false;
-      if (e.button || !e.isPrimary || (fit && e.pointerType === 'touch' && track.scrollWidth > track.clientWidth + 2)) return;
+      if (e.button || !e.isPrimary || (e.pointerType === 'touch' && track.scrollWidth > track.clientWidth + 2)) return;
       const r = thumb.getBoundingClientRect();
       grab = { id: e.pointerId, x0: e.clientX, w: r.width, on: e.clientX >= r.left && e.clientX <= r.right, from: x, trail: [[e.timeStamp, e.clientX]] };
       if (grab.on && !reduce) { held = true; v = 0; run(); }
@@ -107,11 +204,9 @@
         if (n !== k && btns[n]) { e.preventDefault(); btns[n].focus(); btns[n].click(); }
       });
     });
-    if (fit) {
-      const fix = () => { size(); draw(); };
-      if ('ResizeObserver' in window) new ResizeObserver(fix).observe(track); else addEventListener('resize', fix);
-      if (D.fonts && D.fonts.ready) D.fonts.ready.then(fix);
-    }
+    const fix = () => { size(); draw(); };
+    if ('ResizeObserver' in window) new ResizeObserver(fix).observe(track); else addEventListener('resize', fix);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(fix);
     size(); jump(0);
     return { go, jump, get at() { return at; } };
   }
@@ -944,55 +1039,28 @@
   });
   hzMeasure();
 
-  /* ---------- liquid glass ----------
-     The light in the glass follows the pointer. In Chromium the glass also bends what is behind it: a displacement map
-     is drawn for each size, strongest in a thin band at the rim, flat in the middle. Other browsers keep the blur. */
-  D.addEventListener('pointermove', e => {
+  /* ---------- liquid glass on every capsule and round button ----------
+     The light in the glass follows the pointer, and a press makes it swell by a few pixels under the finger.
+     The rim is drawn for each size and shows in every browser. In Chromium the glass also bends what is behind it. */
+  const light = e => {
     const g = e.target.closest && (e.target.closest('.glass') || (e.target.closest('.cd') || R).querySelector('.copen'));
-    if (!g || !(g.matches(':hover') || g.closest('.cd'))) return;
+    if (!g || !(e.type === 'pointerdown' || g.matches(':hover') || g.closest('.cd'))) return;
     const r = g.getBoundingClientRect();
     g.style.setProperty('--lx', (e.clientX - r.left).toFixed(0) + 'px');
     g.style.setProperty('--ly', (e.clientY - r.top).toFixed(0) + 'px');
-  }, { passive: true });
-  const bends = navigator.userAgentData && navigator.userAgentData.brands.some(b => b.brand === 'Chromium');
-  if (bends && 'ResizeObserver' in window) {
-    const NS = 'http://www.w3.org/2000/svg', defs = D.createElementNS(NS, 'svg'), made = new Map();
-    defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.setAttribute('aria-hidden', 'true');
-    defs.style.position = 'absolute';
-    D.body.append(defs);
-    const lensFor = (w, h, rad, pow) => {
-      const key = [w, h, rad, pow].join('-');
-      if (made.has(key)) return made.get(key);
-      const c = D.createElement('canvas'); c.width = w; c.height = h;
-      const cx = c.getContext('2d'), im = cx.createImageData(w, h), band = Math.min(h * 0.42, 18);
-      for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
-        const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
-        const qx = Math.abs(px) - (w / 2 - rad), qy = Math.abs(py) - (h / 2 - rad);
-        const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
-        const deep = rad - len - Math.min(Math.max(qx, qy), 0);    // distance in from the edge
-        let nx = 0, ny = 0;
-        if (len > 0) { nx = ox / len * Math.sign(px); ny = oy / len * Math.sign(py); }
-        else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
-        const k = Math.max(0, 1 - Math.max(0, deep) / band), m = k * k;
-        im.data[o] = 128 - nx * m * 127; im.data[o + 1] = 128 - ny * m * 127; im.data[o + 2] = 128; im.data[o + 3] = 255;
-      }
-      cx.putImageData(im, 0, 0);
-      const f = D.createElementNS(NS, 'filter'), id = 'lens' + made.size;
-      const set = (el, a) => { Object.entries(a).forEach(([n, val]) => el.setAttribute(n, val)); return el; };
-      set(f, { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
-      f.append(set(D.createElementNS(NS, 'feImage'), { href: c.toDataURL(), x: 0, y: 0, width: w, height: h, result: 'map', preserveAspectRatio: 'none' }),
-        set(D.createElementNS(NS, 'feDisplacementMap'), { in: 'SourceGraphic', in2: 'map', scale: pow, xChannelSelector: 'R', yChannelSelector: 'G' }));
-      defs.append(f);
-      made.set(key, id);
-      return id;
-    };
+    if (e.type === 'pointerdown') g.style.setProperty('--grow', (1 + (e.pointerType === 'touch' ? 8 : 5) / Math.max(g.offsetWidth, g.offsetHeight)).toFixed(3));
+  };
+  D.addEventListener('pointermove', light, { passive: true });
+  D.addEventListener('pointerdown', light, { passive: true });
+  if ('ResizeObserver' in window) {
     const ro = new ResizeObserver(es => es.forEach(({ target: el }) => {
       const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
       if (!w || !h) return;
       const rad = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
-      el.style.setProperty('--lens', 'url(#' + lensFor(w, h, rad, el.matches('.segl') ? 15 : 46) + ')');
+      el.style.setProperty('--rim', 'url(' + rimFor(w, h, rad) + ')');
+      if (bends) el.style.setProperty('--lens', 'url(#' + lensFor(w, h, rad).id + ')');
     }));
-    D.querySelectorAll('.glass,.segl').forEach(el => ro.observe(el));
+    D.querySelectorAll('.glass').forEach(el => ro.observe(el));
   }
 
   /* ---------- depth: the opening's layers fold under the name ----------
