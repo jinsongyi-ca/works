@@ -94,7 +94,7 @@
   /* the capsule's own lens: one per row, stretched to the width it has at the moment */
   let lanes = 0;
   const bend = bends && ((pane, w, h, lift) => {
-    if (!pane.lens) { pane.lens = lensFor(Math.round(w), h, h / 2, 'row' + lanes++); pane.style.filter = `url(#${pane.lens.id})`; }
+    if (!pane.lens) { pane.lens = lensFor(Math.max(Math.round(w), 2 * h), h, h / 2, 'row' + lanes++); pane.style.filter = `url(#${pane.lens.id})`; }
     pane.lens.fit(w.toFixed(1)); pane.lens.pull(0.36 * pane.lens.band * lift);
   });
 
@@ -133,7 +133,7 @@
       if (up) {
         const m = 1 + lift * 0.12;
         row.style.transform = `translate(${(w / 2 - (l + w / 2) * m).toFixed(2)}px,${(high / 2 * (1 - m)).toFixed(2)}px) scale(${m.toFixed(4)})`;
-        if (bend) bend(pane, w, high, lift);
+        if (bend && high) bend(pane, w, high, lift);
       }
       btns.forEach((q, i) => {
         const from = l - cells[i][0], end = from + w;
